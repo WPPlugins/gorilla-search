@@ -1,0 +1,608 @@
+/**
+ * File: css/search.css
+ * Version: 0.1.20
+ * Description: The suggestions dropdown under the search box. Loaded only with
+ *              js/search.js. The look (colors, border, radius, shadow, type) in @layer gorilla-search and :where(),
+ *              so any style of the theme wins it; everything else (position, scrolling, layout, spacing, image
+ *              size, the selection highlight and outline, the screen-reader text) stands outside the layer at two
+ *              classes (below), since a theme's unlayered rules beat every layered rule whatever its specificity
+ *              and would otherwise break the layout. No fixed colors:
+ *              the script passes the box's own colors (--gs-auto-*); otherwise the theme's presets, then the
+ *              browser's Canvas and CanvasText. Developers set --gs-background, --gs-color, --gs-border,
+ *              --gs-highlight, --gs-radius, --gs-shadow, --gs-image-size, --gs-z-index, --gs-accent (one brand
+ *              color for the selection's tint and outline, the focus outline and the loading signal; by default
+ *              the text color, so the look does not change) and --gs-min-width (the narrowest dropdown, 288px by
+ *              default; the script reads it). Full width on phones. While an answer is late a row
+ *              (.gs-suggest-loading) shows a spinner, still under reduced motion, and the words.
+ *              Options are links, and a theme's link color (often just 4.5:1 on white) would fall below 4.5:1 on
+ *              the selected option's tint, so options and the no-results link take the dropdown's own text color.
+ *              Sizes follow the page's text, nothing is uppercase; "See all" stays below the scrolling list; the
+ *              script raises the dropdown above a theme's search modal around the box (--gs-auto-z). The credit
+ *              line takes --gs-credit-color and --gs-credit-size, its name in bold, with its own focus outline. The
+ *              price takes --gs-price-color and --gs-price-weight (by default the text's own color and weight).
+ *              The grouped dropdown (.gs-suggest--grouped, only while the site switches it on) has blocks of its
+ *              own (its layout before the layer, its look in a layer block at the end): groups with an icon and a
+ *              count, two columns from 680px of the dropdown's width,
+ *              the typo line, the foot with "See all", key hints and the credit; a reveal on opening only, none with
+ *              reduced motion. Its own properties: --gs-muted (excerpts, dates, counts; by default the text color,
+ *              never fainter), --gs-mark (the typed letters' background), --gs-icon-background (the type icons'
+ *              tile), documented in the developers' guide. Long titles, addresses and excerpts wrap in their
+ *              column; the failed-search line in the foot; "See all" lines up with the groups' text. Without the
+ *              class nothing here applies.
+ *              The block a page not found gets when its content has no search box (.gs-not-found,
+ *              Core\NotFound): spacing only, outside the layer, so the theme's heading and form styles show; on a block theme it
+ *              sits in the main group and takes its layout. Held on a classic theme until js/search-404.js places
+ *              it: hidden with !important, so no theme display rule shows it unplaced. The dropdown's background
+ *              color also stands outside the layer, at one class, so a theme's reset of every div's background cannot
+ *              make it see-through.
+ */
+
+/* Outside the layer (see above), at the class twice: wins over a theme's link colors, on a body class too. */
+.gs-suggest.gs-suggest a,
+.gs-suggest.gs-suggest a:hover,
+.gs-suggest.gs-suggest a:focus,
+.gs-suggest.gs-suggest a:active,
+.gs-suggest.gs-suggest a:visited {
+	color: inherit;
+}
+
+/*
+ * Outside the layer (see above): everything but the look. The layer keeps only what may give way to the theme
+ * (colors, border, radius, shadow, type); the dropdown's position, scrolling, layout, spacing, image size, selection
+ * highlight and outline and the screen-reader text stand here, every rule at two classes (the wrapper and the status
+ * at their own class twice), so neither a theme's element rules (p, a, img, span, div; a { background-color:
+ * transparent }, a:hover { outline: 0 }; ins { background }) nor its class-and-element rules on the body's class
+ * (WooCommerce's .woocommerce img { height: auto } on shop pages) reach them. This file may
+ * print after the theme's, so to change them a theme writes something more specific, such as
+ * body .gs-suggest .gs-suggest-<part> or body .gs-suggest.gs-suggest (the developer guide shows both). The --gs-* properties
+ * still set the values.
+ */
+.gs-suggest.gs-suggest {
+	position: fixed;
+	top: var(--gs-top, 0);
+	bottom: var(--gs-bottom, auto);
+	left: var(--gs-left, 0);
+	z-index: var(--gs-z-index, var(--gs-auto-z, 99999));
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	width: var(--gs-width, 20rem);
+	max-height: min(70vh, var(--gs-max-height, 70vh));
+	margin: 4px 0;
+	padding: 0.25rem 0 0;
+	overflow: hidden;
+}
+
+/*
+ * Never see-through: a theme's unlayered reset (div { background: transparent }) beats the layer's background, so the
+ * page showed through the dropdown. The same colors stand here, at one class: an element rule loses to it, a theme's
+ * rule on the class still wins, --gs-background and the box's own color (--gs-auto-background) still decide it.
+ */
+.gs-suggest {
+	background-color: var(--gs-background, var(--gs-auto-background, var(--wp--preset--color--base, Canvas)));
+}
+
+/* Every element inside: no margin or padding but the parts' own below (the same weight, later). */
+.gs-suggest.gs-suggest * {
+	margin: 0;
+	padding: 0;
+}
+
+/* The list scrolls; what follows it ("See all", the no-results words) stays in view. */
+.gs-suggest .gs-suggest-list {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+.gs-suggest .gs-suggest-heading {
+	padding: 0.5rem 0.75rem 0.25rem;
+}
+
+/* The same inset for every row: the options, "See all" and the no-results words. */
+.gs-suggest .gs-suggest-option,
+.gs-suggest .gs-suggest-all,
+.gs-suggest .gs-suggest-none {
+	padding: 0.5rem 0.75rem;
+}
+
+.gs-suggest .gs-suggest-option {
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+	text-decoration: none;
+}
+
+.gs-suggest .gs-suggest-option:hover,
+.gs-suggest .gs-suggest-option:focus,
+.gs-suggest .gs-suggest-option[aria-selected="true"] {
+	background: var(--gs-highlight, color-mix(in srgb, var(--gs-accent, currentColor) 10%, transparent));
+	text-decoration: none;
+}
+
+.gs-suggest .gs-suggest-option[aria-selected="true"] {
+	outline: 2px solid color-mix(in srgb, var(--gs-accent, currentColor) 60%, transparent);
+	outline-offset: -2px;
+}
+
+.gs-suggest .gs-suggest-image {
+	flex: 0 0 var(--gs-image-size, 3rem);
+	width: var(--gs-image-size, 3rem);
+	height: var(--gs-image-size, 3rem);
+	object-fit: contain;
+}
+
+.gs-suggest .gs-suggest-body {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+/* "See all" is also an option: a block, not the option's flex row (after the option rule). */
+.gs-suggest .gs-suggest-all {
+	display: block;
+	flex: none;
+}
+
+/* The credit link (off by default), positioned so its screen-reader note stays inside it. */
+.gs-suggest .gs-suggest-credit {
+	position: relative;
+	display: block;
+	flex: none;
+	padding: 0.25rem 0.75rem 0.5rem;
+}
+
+/*
+ * The credit's color: the dropdown's own text color, never a fixed one, so it reads on a light or a dark
+ * theme and follows the dropdown's dark mode, at the theme's own contrast (4.5:1; a fainter shade would fall below it on
+ * themes whose text is gray). It is quieter by its size and weight; a theme sets --gs-credit-color.
+ * After the link rule above and as heavy as its a:visited, so hover, focus and visited keep it.
+ */
+.gs-suggest.gs-suggest a.gs-suggest-credit {
+	color: var(--gs-credit-color, currentColor);
+}
+
+/* A visible focus and hover of its own: the name underlined, an outline for the keyboard. */
+.gs-suggest.gs-suggest a.gs-suggest-credit:hover strong,
+.gs-suggest.gs-suggest a.gs-suggest-credit:focus strong {
+	text-decoration: underline;
+}
+
+.gs-suggest.gs-suggest a.gs-suggest-credit:focus-visible {
+	outline: 2px solid var(--gs-accent, currentColor);
+	outline-offset: -2px;
+}
+
+/* "Search the shop for" (a link, no option, reached by Tab from the box): the same keyboard focus as the credit. */
+.gs-suggest.gs-suggest a.gs-suggest-all:not([role="option"]):focus-visible {
+	outline: 2px solid var(--gs-accent, currentColor);
+	outline-offset: -2px;
+}
+
+/* A sale price's new figure: no theme's ins band or underline (a starter theme's ins { background }). */
+.gs-suggest .gs-suggest-price ins {
+	background: none;
+	text-decoration: none;
+}
+
+/* The loading row: a spinner beside the words, at a row's inset; its ring is in the layer. */
+.gs-suggest .gs-suggest-loading {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	min-height: 1.5rem;
+	padding: 0.5rem 0.75rem;
+}
+
+.gs-suggest .gs-suggest-loading::before {
+	content: "";
+	flex: none;
+	box-sizing: border-box;
+	width: 1em;
+	height: 1em;
+	animation: gorilla-search-spin 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.gs-suggest .gs-suggest-loading::before {
+		animation: none;
+	}
+}
+
+@keyframes gorilla-search-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* Read by screen readers only. */
+.gs-suggest-status.gs-suggest-status,
+.gs-suggest .gs-suggest-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	margin: 0;
+	padding: 0;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+	.gs-suggest.gs-suggest {
+		left: 0;
+		width: 100%;
+	}
+}
+
+/*
+ * The grouped dropdown (.gs-suggest--grouped; js/search.js with cfg.grouped only). Its layout stands outside the layer
+ * at two classes, as the flat dropdown's does, before the layer; its look is in the layer block at the end.
+ */
+.gs-suggest.gs-suggest--grouped {
+	container-type: inline-size;
+	padding: 0;
+}
+
+.gs-suggest--grouped .gs-suggest-list {
+	display: grid;
+	align-content: start;
+	gap: 0.25rem 1.25rem;
+	padding: 0.5rem;
+	overscroll-behavior: contain;
+}
+
+/* Nothing found: the empty list takes no room. */
+.gs-suggest--grouped .gs-suggest-list:empty {
+	padding: 0;
+}
+
+/* Two columns once the dropdown is 680px wide: the first half of the groups, then the rest. */
+@container (min-width: 680px) {
+	.gs-suggest--grouped .gs-suggest-list--two {
+		grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+	}
+}
+
+.gs-suggest--grouped .gs-suggest-col,
+.gs-suggest--grouped .gs-suggest-group {
+	display: grid;
+	align-content: start;
+	gap: 1px;
+	min-width: 0;
+}
+
+.gs-suggest--grouped .gs-suggest-col {
+	gap: 0.375rem;
+}
+
+.gs-suggest--grouped .gs-suggest-heading {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	padding: 0.5rem 0.625rem 0.25rem;
+}
+
+.gs-suggest--grouped .gs-suggest-heading svg,
+.gs-suggest--grouped .gs-suggest-icon svg {
+	flex: none;
+	width: 1rem;
+	height: 1rem;
+}
+
+.gs-suggest--grouped .gs-suggest-count {
+	margin-inline-start: auto;
+	padding: 0 0.4375rem;
+}
+
+.gs-suggest--grouped .gs-suggest-option {
+	min-height: 44px;
+	padding: 0.5rem 0.625rem;
+}
+
+.gs-suggest--grouped .gs-suggest-row {
+	align-items: flex-start;
+}
+
+.gs-suggest--grouped .gs-suggest-icon {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 2rem;
+	height: 2rem;
+}
+
+.gs-suggest--grouped .gs-suggest-body {
+	gap: 0.125rem;
+}
+
+/* A long word, address or slug breaks inside its column instead of being cut at the dropdown's edge. */
+.gs-suggest--grouped .gs-suggest-title,
+.gs-suggest--grouped .gs-suggest-meta,
+.gs-suggest--grouped .gs-suggest-excerpt {
+	overflow-wrap: anywhere;
+}
+
+/* One line of excerpt. */
+.gs-suggest--grouped .gs-suggest-excerpt {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 1;
+	line-clamp: 1;
+}
+
+.gs-suggest--grouped .gs-suggest-body mark {
+	padding: 0 1px;
+}
+
+.gs-suggest--grouped .gs-suggest-badge {
+	display: inline-block;
+	padding: 0 0.4375rem;
+	white-space: nowrap;
+}
+
+.gs-suggest--grouped .gs-suggest-bar {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.625rem;
+	align-items: baseline;
+	padding: 0.75rem 1rem 0.625rem;
+}
+
+.gs-suggest--grouped .gs-suggest-fix {
+	padding: 0 0.5rem;
+}
+
+/* One left edge with the options' text: the list's inset (0.5rem) and an option's (0.625rem). */
+.gs-suggest--grouped .gs-suggest-none {
+	display: grid;
+	flex: none;
+	gap: 0.25rem;
+	padding: 1rem 1.125rem;
+}
+
+.gs-suggest--grouped .gs-suggest-foot {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	align-items: baseline;
+	/* The list's own inset, so "See all" (an option, with its padding) starts where the groups' text does. */
+	padding: 0.25rem 0.5rem;
+}
+
+/* "See all" (an option) and "Search the shop for" (a link): an option's inset, one left edge with the options' text. */
+.gs-suggest--grouped .gs-suggest-foot .gs-suggest-all {
+	flex: 0 1 auto;
+	padding: 0.5rem 0.625rem;
+}
+
+.gs-suggest--grouped .gs-suggest-keys {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem;
+}
+
+.gs-suggest--grouped .gs-suggest-keys kbd {
+	padding: 0 0.25em;
+}
+
+.gs-suggest--grouped .gs-suggest-foot .gs-suggest-credit {
+	margin-inline-start: auto;
+	padding: 0.5rem 0.625rem;
+}
+
+/* One of the searches failed: one plain line, on a row of its own. */
+.gs-suggest--grouped .gs-suggest-failed {
+	flex: 1 0 100%;
+	padding: 0 0.625rem 0.5rem;
+}
+
+/* The timing line (the setting "Show how fast search answered"): above "See all" in the flat dropdown, in the foot
+   after the key hints in the grouped one. */
+.gs-suggest .gs-suggest-time {
+	display: block;
+	padding: 0.25rem 0.75rem 0;
+}
+
+.gs-suggest--grouped .gs-suggest-foot .gs-suggest-time {
+	padding: 0 0.625rem;
+}
+
+/* Key hints are for keyboards: not on phones or touch screens, nor in a dropdown too narrow for them on one line. */
+@media (max-width: 600px), (hover: none) {
+	.gs-suggest--grouped .gs-suggest-keys {
+		display: none;
+	}
+}
+
+/* The timing line: not on phones, as drawn (a tablet or a touch laptop keeps it). */
+@media (max-width: 600px) {
+	.gs-suggest .gs-suggest-time {
+		display: none;
+	}
+}
+
+@container (max-width: 479px) {
+	.gs-suggest--grouped .gs-suggest-keys {
+		display: none;
+	}
+}
+
+/* The reveal on opening (the script sets data-gs-enter for it): the dropdown, then each group 40 ms later. */
+@media (prefers-reduced-motion: no-preference) {
+	.gs-suggest--grouped[data-gs-enter],
+	.gs-suggest--grouped[data-gs-enter] .gs-suggest-group {
+		animation: gorilla-search-reveal 220ms ease-out both;
+	}
+
+	.gs-suggest--grouped[data-gs-enter] .gs-suggest-group {
+		animation-delay: calc(var(--gs-i, 0) * 40ms);
+	}
+}
+
+/* A page not found: the small block under the theme's message. Spacing only, outside the layer like the
+   dropdown's layout; the title's type and color stay the theme's. */
+.gs-not-found.gs-not-found {
+	margin-block: 2em;
+}
+
+/* Held until js/search-404.js places it: hidden, whatever display a theme rule gives a div. */
+.gs-not-found[hidden] {
+	display: none !important;
+}
+
+.gs-not-found .gs-not-found-title {
+	margin-block: 0 0.5em;
+}
+
+@keyframes gorilla-search-reveal {
+	from {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+}
+
+@layer gorilla-search {
+	:where(.gs-suggest) {
+		background: var(--gs-background, var(--gs-auto-background, var(--wp--preset--color--base, Canvas)));
+		color: var(--gs-color, var(--gs-auto-color, var(--wp--preset--color--contrast, CanvasText)));
+		border: 1px solid var(--gs-border, color-mix(in srgb, currentColor 20%, transparent));
+		border-radius: var(--gs-radius, 4px);
+		box-shadow: var(--gs-shadow, 0 8px 24px color-mix(in srgb, currentColor 18%, transparent));
+		font-family: var(--gs-auto-font, inherit);
+		font-size: 1em;
+		line-height: 1.4;
+		text-align: start;
+	}
+
+	:where(.gs-suggest-heading) {
+		font-size: 0.875em;
+		font-weight: 600;
+	}
+
+	:where(.gs-suggest-option) {
+		cursor: pointer;
+	}
+
+	:where(.gs-suggest-title) {
+		overflow-wrap: anywhere;
+	}
+
+	/* Smaller, never fainter: every text keeps the box's own color, so its contrast is the theme's (4.5:1). */
+	:where(.gs-suggest-price, .gs-suggest-stock, .gs-suggest-excerpt, .gs-suggest-loading) {
+		font-size: 0.875em;
+	}
+
+	/* The price: by default the text's own color and weight, as before these properties. */
+	:where(.gs-suggest-price) {
+		color: var(--gs-price-color, inherit);
+		font-weight: var(--gs-price-weight, inherit);
+	}
+
+	:where(.gs-suggest-all) {
+		border-top: 1px solid var(--gs-border, color-mix(in srgb, currentColor 20%, transparent));
+		font-weight: 600;
+	}
+
+	/* The credit: "Powered by" in a lighter weight and the name in bold, as small as a price, at the end of its row. */
+	:where(.gs-suggest-credit) {
+		font-size: var(--gs-credit-size, 0.875em);
+		font-weight: 400;
+		text-align: end;
+	}
+
+	:where(.gs-suggest-credit strong) {
+		font-weight: 600;
+	}
+
+	/* The spinner: a ring in the accent color. */
+	:where(.gs-suggest-loading)::before {
+		border: 2px solid color-mix(in srgb, var(--gs-accent, currentColor) 25%, transparent);
+		border-top-color: var(--gs-accent, currentColor);
+		border-radius: 50%;
+	}
+
+	@media (max-width: 600px) {
+		:where(.gs-suggest) {
+			border-inline: 0;
+			border-radius: 0;
+		}
+	}
+}
+
+@layer gorilla-search {
+	/* Smaller, never fainter: --gs-muted is the text color unless a site sets it. */
+	:where(.gs-suggest--grouped .gs-suggest-excerpt, .gs-suggest--grouped .gs-suggest-meta, .gs-suggest--grouped .gs-suggest-bar, .gs-suggest--grouped .gs-suggest-hint, .gs-suggest--grouped .gs-suggest-keys, .gs-suggest--grouped .gs-suggest-failed) {
+		color: var(--gs-muted, currentColor);
+		font-size: 0.875em;
+	}
+
+	/* The timing line: quiet as the key hints, in the dropdown's own colors. */
+	:where(.gs-suggest-time) {
+		color: var(--gs-muted, currentColor);
+		font-size: 0.875em;
+		font-variant-numeric: tabular-nums;
+	}
+
+	:where(.gs-suggest--grouped .gs-suggest-title) {
+		font-weight: 500;
+	}
+
+	:where(.gs-suggest--grouped .gs-suggest-body mark) {
+		border-radius: 3px;
+		background: var(--gs-mark, color-mix(in srgb, var(--gs-accent, currentColor) 22%, transparent));
+		color: inherit;
+		font-weight: 600;
+	}
+
+	:where(.gs-suggest--grouped .gs-suggest-heading svg) {
+		color: var(--gs-accent, currentColor);
+	}
+
+	:where(.gs-suggest--grouped .gs-suggest-icon) {
+		border-radius: 8px;
+		background: var(--gs-icon-background, color-mix(in srgb, currentColor 7%, transparent));
+		color: var(--gs-accent, currentColor);
+	}
+
+	:where(.gs-suggest--grouped .gs-suggest-count, .gs-suggest--grouped .gs-suggest-badge) {
+		border: 1px solid var(--gs-border, color-mix(in srgb, currentColor 20%, transparent));
+		border-radius: 100px;
+		font-size: 0.75rem;
+		font-variant-numeric: tabular-nums;
+		font-weight: 600;
+	}
+
+	:where(.gs-suggest--grouped .gs-suggest-bar) {
+		border-bottom: 1px solid var(--gs-border, color-mix(in srgb, currentColor 20%, transparent));
+	}
+
+	:where(.gs-suggest--grouped .gs-suggest-fix) {
+		border-radius: 100px;
+		background: var(--gs-mark, color-mix(in srgb, var(--gs-accent, currentColor) 22%, transparent));
+		color: var(--gs-color, inherit);
+	}
+
+	:where(.gs-suggest--grouped .gs-suggest-bar strong, .gs-suggest--grouped .gs-suggest-none strong) {
+		font-weight: 600;
+	}
+
+	/* The foot carries the line above "See all": the link itself has none here. */
+	:where(.gs-suggest--grouped .gs-suggest-foot) {
+		border-top: 1px solid var(--gs-border, color-mix(in srgb, currentColor 20%, transparent));
+	}
+
+	:where(.gs-suggest--grouped .gs-suggest-all) {
+		border-top: 0;
+	}
+
+	:where(.gs-suggest--grouped .gs-suggest-keys kbd) {
+		border: 1px solid var(--gs-border, color-mix(in srgb, currentColor 20%, transparent));
+		border-radius: 4px;
+		font-family: inherit;
+		font-size: 0.875em;
+	}
+}

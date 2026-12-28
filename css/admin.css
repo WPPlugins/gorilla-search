@@ -1,0 +1,3291 @@
+/**
+ * File: css/admin.css
+ * Version: 2.1.84
+ * Description: The admin page's styles: the gd- components this page uses (page heading and version, tab bar,
+ *              cards, the rows of Settings and Help, toggles), taken from the house admin framework's stylesheet and cut to
+ *              what is used, then the page's own parts: the setup wizard and the switch to a plan, Overview's state
+ *              banner and progress, the Connection and Tools tabs, the Settings preview and Help's lists. The
+ *              plugin's green on this page only; one column under 782 px. Every interactive element shows a visible
+ *              keyboard focus; text meets 4.5:1 contrast; nothing animates under reduced motion. Loaded on this
+ *              page only. One scope: every rule sits under #gd-admin, the page's wrapper; a rule written as
+ *              :where(#gd-admin) keeps the weight of its own selector, so WordPress's rules and this file's weightier
+ *              ones still win over it where they did. Also the footer line under every tab, the Connection tab's rows
+ *              with their "?" in a cell of their own and a thin line between them, and the Statistics tab's cards
+ *              and export buttons; the Statistics screens: the summary, chips, the close-set column chart and
+ *              its hover card, the found-nothing list, 12 months' share and the free Overview's hours; what to do next under Overview's state card; the closed list of the items not in search.
+ *              A mouse press or a script's focus draws no ring and no pressed look (links,
+ *              buttons, a heading focused on load, a notice's links); the keyboard's focus keeps its ring
+ *              (:focus-visible). A "?" that links to the guide shows the pointer. A tab shows the active tab's bar on
+ *              hover; the footer's links take the green on hover.
+ *              The rules of Pro's own screens (the Statistics tab, the license card and line, the plan line, the
+ *              export buttons), whose classes no file of the free edition prints, sit in regions marked for Pro only:
+ *              the free build takes them out.
+ *              One space between buttons side by side (--gd-button-gap), and every card's text 21 px inside its
+ *              edge, a warning card's thick edge included. The closed list of the items not in search with Pro is a
+ *              line with a link, styled as its open summary.
+ *              The prefix page's field shows its label "Name prefix" above it.
+ */
+
+/* Page ----------------------------------------------------------------------------------------------------- */
+
+/* The plugin's green, on this page only, never on a notice (WordPress moves other plugins' notices inside
+   #gd-admin). :where() keeps each rule's weight as it was, so the tabs', the wizard cards' and Disconnect's own
+   rules still win. --gd-go on white and white on
+   --gd-go are 5:1; --gd-go-dark is the text and focus color (7:1 on white). */
+#gd-admin {
+	--gd-go: #1a7f37;
+	--gd-go-dark: #116329;
+	--gd-go-darker: #0b4a1d;
+	--gd-go-soft: #e7f5ea;
+	--gd-line: #dcdcde;
+	/* The one space between buttons side by side in a row. */
+	--gd-button-gap: 8px;
+	--gd-muted: #50575e;
+	--gd-warn-text: #8a6100;
+	--gd-stop-text: #b32d2e;
+	max-width: 1200px;
+	margin-block: 20px;
+	margin-inline: 0 20px;
+	box-sizing: border-box;
+}
+
+/* Hidden means hidden, also where a rule gives the element a display (the poll hides by the attribute). */
+#gd-admin [hidden] {
+	display: none !important;
+}
+
+#gd-admin a:where(:not(.notice *):not(.updated *):not(.error *)) {
+	color: var(--gd-go-dark);
+}
+
+#gd-admin a:where(:not(.notice *):not(.updated *):not(.error *)):hover,
+#gd-admin a:where(:not(.notice *):not(.updated *):not(.error *)):active {
+	color: var(--gd-go-darker);
+}
+
+#gd-admin a:where(:not(.notice *):not(.updated *):not(.error *)):focus-visible {
+	box-shadow: 0 0 0 2px var(--gd-go-dark);
+	outline: 2px solid transparent;
+}
+
+/* Focus from a mouse press, or from the page itself (a confirm box's heading focused on load, tabindex -1, so a
+   screen reader starts there; a status line that takes the focus of a button just disabled), draws no ring and no
+   pressed look: WordPress's own blue ring on links and buttons (also a notice's links) included. The keyboard's
+   focus keeps its ring (:focus-visible; WCAG 2.4.7). A heading or status line with tabindex -1 is never reached by
+   Tab, but the keyboard can still move the focus there (the status line after a form sent with the keyboard, a card
+   a link points to): the browser then marks it :focus-visible, so it keeps its ring too. */
+#gd-admin a:focus:not(:focus-visible),
+#gd-admin button:focus:not(:focus-visible),
+#gd-admin .button:focus:not(:focus-visible),
+#gd-admin summary:focus:not(:focus-visible),
+#gd-admin [tabindex="-1"]:focus:not(:focus-visible) {
+	box-shadow: none;
+	outline: none;
+}
+
+#gd-admin .button-primary:where(:not(.notice *):not(.updated *):not(.error *)) {
+	border-color: var(--gd-go);
+	background: var(--gd-go);
+	color: #fff;
+}
+
+#gd-admin .button-primary:where(:not(.notice *):not(.updated *):not(.error *)):hover,
+#gd-admin .button-primary:where(:not(.notice *):not(.updated *):not(.error *)):focus-visible {
+	border-color: var(--gd-go-dark);
+	background: var(--gd-go-dark);
+	color: #fff;
+}
+
+#gd-admin .button:not(.button-primary):not(.gd-button-warning):not(.gd-button-quiet):where(:not(.notice *):not(.updated *):not(.error *)) {
+	border-color: var(--gd-go);
+	background: #fff;
+	color: var(--gd-go-dark);
+}
+
+#gd-admin .button:not(.button-primary):not(.gd-button-warning):not(.gd-button-quiet):where(:not(.notice *):not(.updated *):not(.error *)):hover {
+	background: var(--gd-go-soft);
+	color: var(--gd-go-darker);
+}
+
+#gd-admin .button:where(:not(.notice *):not(.updated *):not(.error *)):focus-visible {
+	box-shadow: 0 0 0 1px #fff, 0 0 0 3px var(--gd-go-dark);
+	outline: 2px solid transparent;
+}
+
+/* One look per kind of button, by class, never per view: .button-primary green, .button green outline,
+   .gd-button-quiet gray outline (with .gd-button-danger-text red words: Disconnect), .gd-button-warning red outline
+   (a step that removes). No
+   button's words are ever underlined; the page draws no .button-link. */
+#gd-admin .button,
+#gd-admin .button:hover,
+#gd-admin .button:focus,
+#gd-admin .button:active {
+	text-decoration: none;
+}
+
+#gd-admin .button.gd-button-quiet {
+	border-color: #c3c4c7;
+	background: #fff;
+	color: var(--gd-muted);
+}
+
+#gd-admin .button.gd-button-quiet:hover {
+	border-color: #8c8f94;
+	background: #f6f7f7;
+	color: #1d2327;
+}
+
+/* The Connection tab's Disconnect: the quiet gray outline with WordPress's delete red as its words (#b32d2e, 6:1 on
+   white and on the hover's gray), never a red fill; a darker red on hover. */
+#gd-admin .button.gd-button-danger-text {
+	color: #b32d2e;
+}
+
+#gd-admin .button.gd-button-danger-text:hover,
+#gd-admin .button.gd-button-danger-text:focus-visible {
+	color: #8a2424;
+}
+
+/* One focus color on the page, --gd-go-dark (7:1 on white, 6:1 on WordPress's gray): every field, drop-down, check
+   box and radio button takes it in place of WordPress's blue, with WordPress's own shape (its border and a 1px ring).
+   Inputs that are not fields (buttons, file, range, color, image) keep WordPress's own focus. */
+#gd-admin input:where(:not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):not([type="file"]):not([type="range"]):not([type="color"])):where(:not(.notice *):not(.updated *):not(.error *)):focus,
+#gd-admin select:where(:not(.notice *):not(.updated *):not(.error *)):focus,
+#gd-admin textarea:where(:not(.notice *):not(.updated *):not(.error *)):focus {
+	border-color: var(--gd-go-dark);
+	box-shadow: 0 0 0 1px var(--gd-go-dark);
+	outline: 2px solid transparent;
+}
+
+/* A summary of our own look (not one drawn as a button; a group's own ring, below, outweighs this one): the same
+   color for the keyboard's focus. */
+:where(#gd-admin) summary:not(.button):focus-visible {
+	outline: 2px solid var(--gd-go-dark);
+	outline-offset: 2px;
+}
+
+/* The three tabs' header: the mark, the name and version, the outside links at the right. */
+:where(#gd-admin) .gd-header {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+	align-items: center;
+	margin-bottom: 16px;
+}
+
+#gd-admin .gd-header h1 {
+	margin: 0;
+	padding: 0;
+	font-size: 23px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+:where(#gd-admin) .gd-header-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 18px;
+	margin-inline-start: auto;
+}
+
+/* Each outside link keeps its words and the external-link mark on one line. */
+#gd-admin .gd-header-links a {
+	display: inline-flex;
+	align-items: center;
+	white-space: nowrap;
+}
+
+#gd-admin > h1 {
+	margin-bottom: 24px;
+}
+
+:where(#gd-admin) .gd-version {
+	margin-inline-start: 8px;
+	font-size: 14px;
+	font-weight: 400;
+	color: #50575e; /* 7:1 on the admin background */
+}
+
+:where(#gd-admin) .gd-text-muted {
+	color: #50575e;
+}
+
+/* Tab bar -------------------------------------------------------------------------------------------------- */
+
+:where(#gd-admin) .gd-nav-tab-wrapper {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 4px;
+	margin: 0 0 20px;
+	padding: 0;
+	border-bottom: 1px solid var(--gd-line);
+}
+
+#gd-admin .gd-nav-tab {
+	display: inline-block;
+	margin-bottom: -1px;
+	padding: 10px 16px;
+	border-bottom: 3px solid transparent;
+	color: var(--gd-muted);
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+/* Hover: the active tab's bar under the tab, so the pointer shows which tab it opens. */
+#gd-admin .gd-nav-tab:hover {
+	border-bottom-color: var(--gd-go);
+	color: var(--gd-go-dark);
+}
+
+#gd-admin .gd-nav-tab:focus {
+	box-shadow: none;
+	outline: none;
+}
+
+#gd-admin .gd-nav-tab:focus-visible {
+	border-radius: 2px;
+	outline: 2px solid var(--gd-go-dark);
+	outline-offset: -2px;
+}
+
+#gd-admin .gd-nav-tab.nav-tab-active {
+	border-bottom-color: var(--gd-go);
+	color: #1d2327;
+	font-weight: 600;
+}
+
+/* Cards ---------------------------------------------------------------------------------------------------- */
+
+:where(#gd-admin) .gd-section {
+	margin-bottom: 16px;
+	padding: 18px 20px;
+	border: 1px solid var(--gd-line);
+	border-radius: 8px;
+	background: #fff;
+}
+
+:where(#gd-admin) .gd-section h2 {
+	margin: 0 0 10px;
+	padding: 0;
+	color: #1d2327;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+:where(#gd-admin) .gd-section p.description {
+	margin: 8px 0;
+	color: #50575e;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+:where(#gd-admin) .gd-section .dashicons {
+	vertical-align: text-bottom;
+}
+
+/* Closed groups (More options, Connect again, the problems' expander) -------------------------------------- */
+
+/* A summary that is a button (Change licence key) keeps WordPress's own button look, on every version: the group's
+   heading look is for the other summaries only. */
+:where(#gd-admin) .gd-group > summary:not(.button) {
+	cursor: pointer;
+	color: #1e1e1e;
+	font-size: 18px;
+	font-weight: 600;
+}
+
+:where(#gd-admin) .gd-group > summary:not(.button):focus-visible {
+	outline: 2px solid var(--gd-go-dark);
+	outline-offset: 4px;
+}
+
+:where(#gd-admin) .gd-group[open] > summary:not(.button) {
+	margin-bottom: 16px;
+	padding-bottom: 12px;
+	border-bottom: 2px solid #e5e7eb;
+}
+
+:where(#gd-admin) .gd-section input[type="text"],
+:where(#gd-admin) .gd-section input[type="password"] {
+	min-width: 300px;
+	max-width: 100%;
+}
+
+/* Toggle --------------------------------------------------------------------------------------------------- */
+
+:where(#gd-admin) .gd-switch {
+	position: relative;
+	display: inline-block;
+	flex: none;
+	width: 40px;
+	height: 24px;
+	vertical-align: middle;
+}
+
+/* The real checkbox stays for keyboards and screen readers, unseen. The extra [type] and :disabled/:checked out-rank
+   WordPress's forms.css, which gives a disabled checkbox opacity 0.7 and a checked one a colored box and a 21px
+   checkmark: on a disabled, checked toggle they showed as a line at its top left (2026-11-07). clip-path clips the
+   checkmark with the box. */
+:where(#gd-admin) .gd-switch input[type="checkbox"],
+:where(#gd-admin) .gd-switch input[type="checkbox"]:disabled,
+:where(#gd-admin) .gd-switch input[type="checkbox"]:checked {
+	position: absolute;
+	width: 1px;
+	min-width: 0;
+	height: 1px;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	border: 0;
+	opacity: 0;
+	clip-path: inset(50%);
+}
+
+:where(#gd-admin) .gd-slider {
+	position: absolute;
+	inset: 0;
+	border-radius: 50px;
+	background-color: #8c8f94; /* 3:1 against white, as a control boundary needs */
+	cursor: pointer;
+	transition: background-color 0.2s;
+}
+
+:where(#gd-admin) .gd-slider::before {
+	position: absolute;
+	bottom: 3px;
+	inset-inline-start: 3px;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background-color: #fff;
+	content: "";
+	transition: transform 0.2s;
+}
+
+:where(#gd-admin) .gd-switch input:checked + .gd-slider {
+	background-color: var(--gd-go);
+}
+
+:where(#gd-admin) .gd-switch input:checked + .gd-slider::before {
+	transform: translateX(16px);
+}
+
+:where(#gd-admin) .gd-switch input:focus-visible + .gd-slider {
+	box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--gd-go-dark);
+}
+
+:where(#gd-admin) .gd-switch input:disabled + .gd-slider {
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+
+/* Folds, key fields, warnings ------------------------------------------------------------------------------ */
+
+:where(#gd-admin) .gd-more {
+	margin: 1em 0;
+}
+
+/* A settings group inside a form (the own-server form's More options): its summary reads as a link, not a heading;
+   the group's focus outline applies. */
+:where(#gd-admin) .gd-group.gd-more > summary {
+	color: var(--gd-go-dark);
+	font-size: 14px;
+	font-weight: 400;
+}
+
+:where(#gd-admin) .gd-group.gd-more > summary:hover {
+	color: var(--gd-go-darker);
+	text-decoration: underline;
+}
+
+:where(#gd-admin) .gd-group.gd-more[open] > summary {
+	margin-bottom: 0;
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+
+:where(#gd-admin) .gd-key-field {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+	max-width: 100%;
+}
+
+#gd-admin .gd-button-warning {
+	border-color: #b32d2e;
+	background: #fff;
+	color: #b32d2e;
+}
+
+#gd-admin .gd-button-warning:hover,
+#gd-admin .gd-button-warning:focus-visible {
+	border-color: #8a2424;
+	background: #fcf0f1;
+	color: #8a2424;
+}
+
+/* Small screens -------------------------------------------------------------------------------------------- */
+
+@media (max-width: 782px) {
+	#gd-admin {
+		margin-inline-end: 10px;
+	}
+
+	:where(#gd-admin) .gd-section {
+		padding: 16px;
+	}
+
+	:where(#gd-admin) .gd-section input[type="text"],
+	:where(#gd-admin) .gd-section input[type="password"] {
+		width: 100%;
+		min-width: 0;
+	}
+}
+
+/* Status: a card that asks before acting (Rebuild, Disconnect) --------------------------------------------- */
+
+#gd-admin .gd-card-warning {
+	border-inline-start: 4px solid #dba617;
+	/* The thick edge takes 3 px more than a card's 1 px border: the text starts where every card's does. */
+	padding-inline-start: 17px;
+}
+
+/* The question's two buttons (Disconnect or Rebuild or Forget, and Cancel): the row's own space, not a word space. */
+#gd-admin .gd-card-warning > form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px var(--gd-button-gap);
+	align-items: center;
+}
+
+/* Its question, focused when the card opens (tabindex -1, so a screen reader starts there), draws no ring around the
+   card's width, also when the browser marks that focus :focus-visible; its buttons keep their own ring. */
+#gd-admin .gd-card-warning > h2[tabindex="-1"]:focus {
+	box-shadow: none;
+	outline: none;
+}
+
+/* Status: the index's progress ----------------------------------------------------------------------------- */
+
+#gd-admin .gd-progress progress {
+	width: 100%;
+	max-width: 24em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:where(#gd-admin) .gd-slider,
+	:where(#gd-admin) .gd-slider::before,
+	#gd-admin .gd-progress progress {
+		animation: none;
+		transition: none;
+	}
+
+	/* One rule per engine: a selector list with a pseudo-element another browser does not know is dropped whole. */
+	#gd-admin .gd-progress progress::-webkit-progress-value {
+		animation: none;
+		transition: none;
+	}
+
+	#gd-admin .gd-progress progress::-moz-progress-bar {
+		animation: none;
+		transition: none;
+	}
+}
+
+/* Setup wizard and switch ---------------------------------------------------------------------------------- */
+
+:where(#gd-admin) .gd-setup {
+	max-width: 880px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 10px;
+	overflow: hidden;
+}
+
+:where(#gd-admin) .gd-setup-hero {
+	display: flex;
+	gap: 20px;
+	align-items: flex-start;
+	padding: 26px 32px;
+	background: linear-gradient(135deg, #f0f6fc 0%, #edfaef 100%);
+	border-bottom: 1px solid var(--gd-line);
+}
+
+:where(#gd-admin) .gd-setup-hero .gd-mark {
+	flex: none;
+}
+
+:where(#gd-admin) .gd-setup-hero h2 {
+	margin: 2px 0 6px;
+	padding: 0;
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+:where(#gd-admin) .gd-setup-hero p {
+	margin: 0;
+	font-size: 14px;
+	color: #3c434a;
+}
+
+:where(#gd-admin) .gd-setup-steps {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 22px;
+	margin: 14px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+:where(#gd-admin) .gd-setup-steps li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 13px;
+	color: #3c434a;
+}
+
+:where(#gd-admin) .gd-setup-step-mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1;
+	background: #f0f0f1;
+	color: #50575e;
+}
+
+:where(#gd-admin) .gd-setup-step-done .gd-setup-step-mark {
+	background: var(--gd-go);
+}
+
+:where(#gd-admin) .gd-setup-step-done .gd-setup-step-mark::after {
+	content: "";
+	width: 5px;
+	height: 9px;
+	border: solid #fff;
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg) translate(-1px, -1px);
+}
+
+:where(#gd-admin) .gd-setup-steps .gd-setup-step-current {
+	font-weight: 600;
+	color: #1d2327;
+}
+
+:where(#gd-admin) .gd-setup-step-current .gd-setup-step-mark {
+	background: #fff;
+	color: var(--gd-go-dark);
+	box-shadow: inset 0 0 0 2px var(--gd-go-dark);
+}
+
+:where(#gd-admin) .gd-setup-body {
+	display: grid;
+	gap: 16px;
+	padding: 24px 32px 26px;
+}
+
+:where(#gd-admin) .gd-setup-body > p {
+	margin: 0;
+}
+
+/* Grid children may shrink below their content, so nothing runs past the card at 390 px. */
+:where(#gd-admin) .gd-setup-body > *,
+:where(#gd-admin) .gd-setup-offer > *,
+:where(#gd-admin) .gd-setup-split > * {
+	min-width: 0;
+}
+
+:where(#gd-admin) .gd-setup input.regular-text {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 440px;
+}
+
+:where(#gd-admin) .gd-setup-body form > p {
+	margin: 0 0 12px;
+}
+
+:where(#gd-admin) .gd-setup-split {
+	grid-template-columns: 1.4fr 1fr;
+	gap: 24px;
+	align-items: start;
+}
+
+:where(#gd-admin) .gd-setup-offer {
+	display: grid;
+	grid-template-columns: 1.2fr 1fr;
+	gap: 22px;
+	padding: 20px 22px;
+	border: 2px solid var(--gd-go);
+	border-radius: 10px;
+	box-shadow: 0 4px 18px rgba(31, 136, 61, 0.1);
+}
+
+:where(#gd-admin) .gd-setup-offer-single {
+	grid-template-columns: 1fr;
+}
+
+:where(#gd-admin) .gd-setup-offer-single .gd-setup-offer-act {
+	padding: 0;
+	border: 0;
+}
+
+:where(#gd-admin) .gd-setup-offer h3 {
+	margin: 8px 0 6px;
+	font-size: 18px;
+}
+
+:where(#gd-admin) .gd-setup-offer-what p {
+	margin: 0 0 10px;
+}
+
+:where(#gd-admin) .gd-setup-offer-act {
+	display: grid;
+	gap: 8px;
+	align-content: start;
+	padding-inline-start: 22px;
+	border-inline-start: 1px solid var(--gd-line);
+}
+
+:where(#gd-admin) .gd-setup-offer-act label {
+	font-weight: 600;
+}
+
+:where(#gd-admin) .gd-setup-offer-act input[type="text"] {
+	width: 100%;
+}
+
+:where(#gd-admin) .gd-setup-offer-act p {
+	margin: 0;
+}
+
+:where(#gd-admin) .gd-setup-badge {
+	display: inline-block;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: var(--gd-go-soft);
+	color: var(--gd-go-dark);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+}
+
+:where(#gd-admin) .gd-setup-ticks {
+	display: grid;
+	gap: 5px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+:where(#gd-admin) .gd-setup-ticks li {
+	display: flex;
+	gap: 9px;
+	align-items: flex-start;
+	margin: 0;
+}
+
+:where(#gd-admin) .gd-setup-ticks li::before {
+	content: "";
+	flex: none;
+	width: 6px;
+	height: 11px;
+	margin-block: 2px 0;
+	margin-inline: 3px 4px;
+	border: solid var(--gd-go);
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+}
+
+/* The green buttons of the wizard and the switch offer: #gd-admin's own rules at the top. */
+
+:where(#gd-admin) .gd-setup-go {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px var(--gd-button-gap);
+	margin: 0;
+}
+
+:where(#gd-admin) .gd-setup-go form {
+	margin: 0;
+}
+
+:where(#gd-admin) .gd-setup h3.gd-setup-or {
+	margin: 4px 0 0;
+	font-size: 13px;
+}
+
+/* The two small cards: two columns of one width whatever their words, and one height (a grid row stretches both).
+   Their spacing leaves a short second line room to stay on one line from a 1024 px wide screen up; narrower (below
+   about 1030 px) and in longer languages it can wrap to two lines, both cards still keeping one width and one height,
+   a known limit; on the admin's mobile width they stack, as before. */
+:where(#gd-admin) .gd-setup-alts {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-auto-rows: 1fr;
+	gap: 8px;
+}
+
+:where(#gd-admin) .gd-setup-alt {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px 12px;
+	border: 1px solid var(--gd-line);
+	border-radius: 8px;
+	color: #1d2327;
+	text-decoration: none;
+}
+
+:where(#gd-admin) .gd-setup-alt:hover {
+	border-color: #8c8f94;
+	color: #1d2327;
+}
+
+/* The two other ways are cards, not links: their own colors and focus over #gd-admin's link rules. */
+#gd-admin .gd-setup-alt,
+#gd-admin .gd-setup-alt:hover {
+	color: #1d2327;
+}
+
+/* The card's Set up button keeps its one line; the words beside it wrap instead. */
+#gd-admin .gd-setup-alt > .button {
+	flex-shrink: 0;
+	white-space: nowrap;
+}
+
+#gd-admin .gd-setup-alt:focus {
+	box-shadow: none;
+}
+
+#gd-admin .gd-setup-alt:focus-visible {
+	outline: 2px solid var(--gd-go-dark);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+:where(#gd-admin) .gd-setup-alt strong,
+:where(#gd-admin) .gd-setup-alt .description {
+	display: block;
+}
+
+/* On a copy of a site, the move button beside Connect. */
+:where(#gd-admin) .gd-setup-move {
+	margin: 0;
+}
+
+:where(#gd-admin) .gd-setup-move-words {
+	overflow-wrap: anywhere;
+}
+
+:where(#gd-admin) .gd-setup-move .button {
+	box-sizing: border-box;
+	max-width: 100%;
+	height: auto;
+	padding-top: 4px;
+	padding-bottom: 4px;
+	line-height: 1.4;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	text-align: start;
+}
+
+:where(#gd-admin) .gd-setup-callout {
+	display: grid;
+	gap: 8px;
+	padding: 12px 14px;
+	border-radius: 8px;
+	background: var(--gd-go-soft);
+}
+
+:where(#gd-admin) .gd-setup-callout p {
+	margin: 0;
+}
+
+:where(#gd-admin) .gd-setup-promo {
+	display: grid;
+	gap: 10px;
+	align-content: start;
+	padding: 18px 20px;
+	border: 1px solid var(--gd-go);
+	border-radius: 8px;
+	background: linear-gradient(135deg, #f6fbf7 0%, #edfaef 100%);
+}
+
+:where(#gd-admin) .gd-setup-promo h3,
+:where(#gd-admin) .gd-setup-promo p {
+	margin: 0;
+}
+
+:where(#gd-admin) .gd-setup-fine {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 32px;
+	border-top: 1px solid var(--gd-line);
+	background: #f6f7f7;
+	color: #50575e;
+	font-size: 12px;
+}
+
+:where(#gd-admin) .gd-setup-form form {
+	display: grid;
+	gap: 16px;
+}
+
+:where(#gd-admin) .gd-setup-field {
+	display: grid;
+	gap: 6px;
+}
+
+:where(#gd-admin) .gd-setup-field label {
+	font-weight: 600;
+}
+
+:where(#gd-admin) .gd-setup-field .gd-text-muted {
+	font-weight: 400;
+}
+
+:where(#gd-admin) .gd-setup-field input.regular-text {
+	width: 100%;
+	max-width: 440px;
+}
+
+:where(#gd-admin) .gd-setup-field .gd-key-field {
+	display: flex;
+	gap: 6px;
+	max-width: 440px;
+}
+
+:where(#gd-admin) .gd-setup-field .gd-key-field input {
+	flex: 1;
+	min-width: 0;
+}
+
+:where(#gd-admin) .gd-setup-field .description {
+	margin: 0;
+	max-width: 440px;
+}
+
+:where(#gd-admin) .gd-setup .gd-more {
+	display: grid;
+	gap: 16px;
+}
+
+@media (max-width: 782px) {
+	:where(#gd-admin) .gd-setup-hero {
+		flex-direction: column;
+		padding: 20px 16px;
+	}
+
+	:where(#gd-admin) .gd-setup-body {
+		padding: 18px 16px 20px;
+	}
+
+	:where(#gd-admin) .gd-setup-fine {
+		padding: 12px 16px;
+	}
+
+	:where(#gd-admin) .gd-setup-offer,
+	:where(#gd-admin) .gd-setup-split,
+	:where(#gd-admin) .gd-setup-alts {
+		grid-template-columns: 1fr;
+	}
+
+	:where(#gd-admin) .gd-setup-offer-act {
+		padding-inline-start: 0;
+		padding-top: 16px;
+		border-inline-start: 0;
+		border-top: 1px solid var(--gd-line);
+	}
+}
+
+/* "This prefix is already in use" (views/prefix-in-use.php): the question, the two choices as cards one under the
+   other, each with its own button; the prefix field and its button on one line that wraps at 390 px. */
+#gd-admin .gd-prefix-ask {
+	display: grid;
+	gap: 12px;
+}
+
+#gd-admin .gd-prefix-ask > p {
+	margin: 0;
+}
+
+#gd-admin .gd-prefix-choice {
+	margin: 0;
+	padding: 16px;
+}
+
+#gd-admin .gd-prefix-choice h3 {
+	margin: 0 0 4px;
+	font-size: 14px;
+}
+
+#gd-admin .gd-prefix-choice h3 .gd-text-muted {
+	font-weight: 400;
+}
+
+#gd-admin .gd-prefix-choice .description {
+	margin: 0 0 12px;
+}
+
+#gd-admin .gd-prefix-choice form > .gd-prefix-choice-act {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin: 0;
+}
+
+#gd-admin .gd-prefix-choice input[type="text"] {
+	flex: 1 1 14em;
+	min-width: 0;
+	max-width: 440px;
+}
+
+#gd-admin .gd-prefix-choice .gd-prefix-label {
+	display: block;
+	margin: 0 0 4px;
+	font-weight: 600;
+}
+
+/* The heading takes the focus when the page opens (it is no control, as the warning card's heading). */
+#gd-admin .gd-setup-hero h2[tabindex="-1"]:focus {
+	box-shadow: none;
+	outline: none;
+}
+
+:where(#gd-admin) .gd-setup-do-title {
+	display: flex;
+	align-items: center;
+	font-size: 14px;
+	font-weight: 600;
+	color: #1d2327;
+}
+
+:where(#gd-admin) .gd-setup-do {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+:where(#gd-admin) .gd-setup-do > li {
+	display: grid;
+	grid-template-columns: 28px minmax(0, 1fr);
+	gap: 12px;
+	margin: 0;
+}
+
+:where(#gd-admin) .gd-setup-do > li + li {
+	margin-top: 18px;
+	padding-top: 18px;
+	border-top: 1px solid var(--gd-line);
+}
+
+/* The step's number: a drawn circle and digit as high as the title's line, so both share one middle. */
+:where(#gd-admin) .gd-setup-do-mark {
+	display: block;
+	fill: #fff;
+	stroke: var(--gd-go-dark);
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+:where(#gd-admin) .gd-setup-do-mark path {
+	fill: none;
+}
+
+:where(#gd-admin) .gd-setup-do-part {
+	display: grid;
+	gap: 8px;
+	align-content: start;
+	min-width: 0;
+}
+
+#gd-admin .gd-setup-do-title,
+#gd-admin .gd-setup-do .gd-setup-label {
+	min-height: 28px;
+	line-height: 28px;
+}
+
+#gd-admin .gd-setup-do .gd-setup-label > label {
+	font-size: 14px;
+	line-height: 28px;
+	color: #1d2327;
+}
+
+#gd-admin .gd-setup-do-title + p {
+	margin-top: -6px;
+}
+
+#gd-admin .gd-setup-offer input[type="text"] {
+	margin-inline: 0;
+}
+
+#gd-admin .gd-setup-no-key {
+	font-size: 13px;
+}
+
+#gd-admin .gd-setup-sends {
+	grid-column: 1 / -1;
+	margin: 0;
+	padding-top: 14px;
+	border-top: 1px solid var(--gd-line);
+	font-size: 12px;
+}
+
+/* Overview ------------------------------------------------------------------------------------------------- */
+
+/* The state banner: a colored edge, the state's icon in a round mark, its one line, Pause or Resume at the right.
+   The color repeats what the words say; it never says anything alone. */
+#gd-admin .gd-banner {
+	--gd-tone: var(--gd-go);
+	--gd-tone-soft: var(--gd-go-soft);
+	--gd-tone-ink: var(--gd-go-dark);
+	padding: 16px 20px;
+	border-inline-start: 5px solid var(--gd-tone);
+}
+
+#gd-admin .gd-banner-info {
+	--gd-tone: #4a9d63;
+}
+
+#gd-admin .gd-banner-paused {
+	--gd-tone: #8c8f94;
+	--gd-tone-soft: #f0f0f1;
+	--gd-tone-ink: var(--gd-muted);
+}
+
+#gd-admin .gd-banner-warn {
+	--gd-tone: #dba617;
+	--gd-tone-soft: #fcf3dc;
+	--gd-tone-ink: var(--gd-warn-text);
+}
+
+#gd-admin .gd-banner-stop {
+	--gd-tone: #d63638;
+	--gd-tone-soft: #fcf0f1;
+	--gd-tone-ink: var(--gd-stop-text);
+}
+
+:where(#gd-admin) .gd-banner-head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 20px;
+	align-items: center;
+}
+
+:where(#gd-admin) .gd-banner-text {
+	flex: 1 1 320px;
+	min-width: 0;
+}
+
+#gd-admin .gd-banner h2 {
+	display: flex;
+	gap: 14px;
+	align-items: center;
+	margin: 0;
+	font-size: 17px;
+}
+
+#gd-admin .gd-banner h2 > .dashicons {
+	flex: none;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	background: var(--gd-tone-soft);
+	color: var(--gd-tone-ink);
+	font-size: 20px;
+	line-height: 34px;
+	text-align: center;
+}
+
+/* The lines under the heading start where its words start, after the round mark. */
+#gd-admin .gd-banner-text > p,
+#gd-admin .gd-banner > p,
+#gd-admin .gd-banner > .gd-progress {
+	margin: 4px 0 0;
+	margin-inline-start: 48px;
+}
+
+#gd-admin .gd-banner > p,
+#gd-admin .gd-banner > .gd-progress {
+	margin-top: 10px;
+}
+
+#gd-admin .gd-banner-text > p.description {
+	margin-top: 2px;
+}
+
+:where(#gd-admin) .gd-banner-action {
+	flex: none;
+	margin: 0;
+	margin-inline-start: auto;
+}
+
+/* The figure strip: one row of plain figures with thin dividers, as WordPress's own reports; two by two on a phone.
+   Each cell draws its divider above and before it; the strip clips the ones at its edges. */
+#gd-admin .gd-strip-card {
+	padding: 0;
+	overflow: hidden;
+}
+
+:where(#gd-admin) .gd-strip {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+:where(#gd-admin) .gd-strip-cell {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	margin: 0;
+	padding: 14px 18px;
+	box-shadow: -1px -1px 0 0 var(--gd-line);
+}
+
+:where(#gd-admin) .gd-strip-label {
+	color: var(--gd-muted);
+	font-size: 13px;
+}
+
+:where(#gd-admin) .gd-strip-figure {
+	color: #1d2327;
+	font-size: 22px;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.25;
+}
+
+:where(#gd-admin) .gd-strip-figure time {
+	text-decoration: none;
+}
+
+:where(#gd-admin) .gd-strip-sub {
+	color: var(--gd-muted);
+	font-size: 12px;
+}
+
+/* Green only when all is well: Nothing waiting. */
+:where(#gd-admin) .gd-strip-sub-good {
+	color: var(--gd-go-dark);
+}
+
+:where(#gd-admin) .gd-strip-sub-warn {
+	color: var(--gd-warn-text);
+}
+
+:where(#gd-admin) .gd-strip-sub-quiet {
+	color: #646970; /* a step lighter than the main line, 5.3:1 on white */
+}
+
+/* A note on how a figure is counted (the weekly searches without a persistent object cache). */
+:where(#gd-admin) .gd-strip-note {
+	color: #646970;
+	font-size: 12px;
+}
+
+/* The Connection card and, beside it, the switch offer and the credit. */
+:where(#gd-admin) .gd-row2 {
+	display: grid;
+	grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	gap: 16px;
+	align-items: start;
+	margin-bottom: 16px;
+}
+
+:where(#gd-admin) .gd-row2 .gd-section {
+	margin-bottom: 0;
+}
+
+:where(#gd-admin) .gd-row2-side {
+	display: grid;
+	gap: 16px;
+	min-width: 0;
+}
+
+:where(#gd-admin) .gd-connection-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px var(--gd-button-gap);
+	align-items: center;
+	margin: 12px 0 4px;
+}
+
+:where(#gd-admin) .gd-connection-actions form {
+	margin: 0;
+}
+
+/* Each button keeps its whole width: a narrow screen moves the next one to a new line, never squeezes it. */
+:where(#gd-admin) .gd-connection-actions > * {
+	flex-shrink: 0;
+	max-width: 100%;
+}
+
+/* Change key: a button in the row, which stays as it is; its form opens under the row, the label, the field and its
+   line, then Connect again and Cancel on one line. Its look does not change while it is open. */
+#gd-admin .gd-connect-again {
+	margin: 4px 0 12px;
+}
+
+#gd-admin .gd-connect-again[hidden] {
+	display: none;
+}
+
+#gd-admin .gd-connect-again form > p {
+	margin: 0 0 8px;
+}
+
+:where(#gd-admin) .gd-connect-again-go {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px var(--gd-button-gap);
+	align-items: center;
+}
+
+#gd-admin .gd-switch-offer {
+	margin: 0;
+}
+
+#gd-admin .gd-switch-offer h2 {
+	margin: 0;
+}
+
+#gd-admin .gd-upgrade-line {
+	margin: 12px 0;
+	padding: 8px 12px;
+	border-inline-start: 4px solid #8c8f94;
+	background: #fff;
+}
+
+#gd-admin .gd-upgrade-line a {
+	margin-inline-start: 12px;
+}
+
+
+
+/* Settings and Help: one card of rows, the name and its line at the left, the controls at the right. */
+#gd-admin .gd-settings-card {
+	padding: 4px 20px 18px;
+}
+
+/* Settings and Help, the left column: 250 px, so no heading wraps in English
+   (the longest, "Fix searches that found nothing" with its "?", needs 235 px). */
+:where(#gd-admin) .gd-set {
+	display: grid;
+	grid-template-columns: 250px 1fr;
+	gap: 18px;
+	padding: 16px 0;
+	border-top: 1px solid var(--gd-line);
+}
+
+:where(#gd-admin) .gd-settings-card > .gd-set:first-of-type {
+	border-top: 0;
+}
+
+#gd-admin .gd-set-head h2,
+#gd-admin .gd-set-head h3 {
+	margin: 0;
+	color: #1d2327;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+#gd-admin .gd-set-head p.description {
+	margin: 4px 0 0;
+	font-size: 13px;
+}
+
+:where(#gd-admin) .gd-set-opts {
+	display: grid;
+	gap: 12px;
+	align-content: start;
+	min-width: 0;
+}
+
+:where(#gd-admin) .gd-set-opts > p {
+	margin: 0;
+}
+
+:where(#gd-admin) .gd-set-opts textarea {
+	width: 100%;
+}
+
+/* A switch, then its label in bold with the help right under it. */
+:where(#gd-admin) .gd-opt {
+	display: flex;
+	gap: 12px;
+	align-items: flex-start;
+}
+
+/* Right to left, the knob starts at the right and slides left. */
+[dir="rtl"] :where(#gd-admin) .gd-switch input:checked + .gd-slider::before {
+	transform: translateX(-16px);
+}
+
+/* A switch row: the name's first line on the 24 px switch's center line (the text starts half of what the switch is
+   taller than its line below the row's top), its "?" after it on the same line. */
+:where(#gd-admin) .gd-opt-text {
+	min-width: 0;
+	padding-top: 3px; /* for a browser without the lh unit */
+	padding-top: calc((24px - 1lh) / 2);
+}
+
+:where(#gd-admin) .gd-opt-text label {
+	font-weight: 600;
+}
+
+#gd-admin .gd-opt-text p.description {
+	margin: 2px 0 0;
+}
+
+:where(#gd-admin) .gd-opt-field {
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+:where(#gd-admin) .gd-opt-field > label {
+	min-width: 150px;
+	font-weight: 600;
+}
+
+#gd-admin .gd-opt-field p.description {
+	margin: 4px 0 0;
+}
+
+/* The content types as chips: the box is unseen; a chosen chip is green with a tick, so it is told apart without
+   color too. */
+:where(#gd-admin) .gd-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+:where(#gd-admin) .gd-chip {
+	position: relative;
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+	min-height: 30px;
+	padding: 0 12px;
+	border: 1px solid #8c8f94;
+	border-radius: 4px;
+	background: #fff;
+	cursor: pointer;
+}
+
+:where(#gd-admin) .gd-chip input[type="checkbox"] {
+	position: absolute;
+	width: 1px;
+	min-width: 0;
+	height: 1px;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	border: 0;
+	opacity: 0;
+	clip-path: inset(50%);
+}
+
+/* The words and the tick follow the box by the sibling rule every browser knows; the chip's border and fill by :has(),
+   where the browser has it. */
+:where(#gd-admin) .gd-chip input:checked + span {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+	color: var(--gd-go-dark);
+	font-weight: 600;
+}
+
+:where(#gd-admin) .gd-chip input:checked + span::before {
+	width: 5px;
+	height: 9px;
+	margin-bottom: 3px;
+	border: solid var(--gd-go-dark);
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+	content: "";
+}
+
+:where(#gd-admin) .gd-chip input:focus-visible + span {
+	outline: 2px solid var(--gd-go-dark);
+	outline-offset: 4px;
+}
+
+:where(#gd-admin) .gd-chip:has(input:checked) {
+	border-color: var(--gd-go);
+	background: var(--gd-go-soft);
+}
+
+/* The credit's preview frame (dashed), holding the dropdown on a light and on a dark theme. */
+:where(#gd-admin) .gd-preview-frame {
+	display: grid;
+	gap: 8px;
+	max-width: 560px;
+	padding: 12px;
+	border: 1px dashed #c3c4c7;
+	border-radius: 8px;
+	background: #fafafa;
+}
+
+:where(#gd-admin) .gd-preview-frame-label {
+	color: var(--gd-muted);
+	font-size: 13px;
+}
+
+#gd-admin .gd-preview-frame p.description {
+	margin: 0;
+}
+
+:where(#gd-admin) .gd-preview-pair {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 12px;
+}
+
+:where(#gd-admin) .gd-preview {
+	display: flex;
+	flex-direction: column;
+	padding: 8px 0 0;
+	border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+	border-radius: 6px;
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+:where(#gd-admin) .gd-preview-light {
+	background: #fff;
+	color: #1e1e1e;
+}
+
+:where(#gd-admin) .gd-preview-dark {
+	background: #1d2327;
+	color: #f0f0f1;
+}
+
+:where(#gd-admin) .gd-preview > span {
+	padding: 6px 12px;
+}
+
+:where(#gd-admin) .gd-preview .gd-preview-label {
+	padding-bottom: 8px;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+:where(#gd-admin) .gd-preview .gd-preview-all {
+	border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+	font-weight: 600;
+}
+
+/* As the dropdown draws it (css/search.css): its own text color, smaller, at the end of its own row. The preview's
+   text is 14px, so the dropdown's 0.875em is the scale's 12px here. */
+:where(#gd-admin) .gd-preview .gs-suggest-credit {
+	padding: 6px 12px 8px;
+	font-size: 12px;
+	text-align: end;
+}
+
+/* Save inside the card, its line beside it. */
+:where(#gd-admin) .gd-save {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+	align-items: center;
+	padding-top: 16px;
+	border-top: 1px solid var(--gd-line);
+}
+
+#gd-admin .gd-save .description {
+	color: var(--gd-muted);
+	font-size: 13px;
+}
+
+/* Under 960 px the side column goes under the Connection card; under 782 px every row is one column. */
+@media (max-width: 960px) {
+	:where(#gd-admin) .gd-row2 {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 782px) {
+	:where(#gd-admin) .gd-header-links {
+		flex-basis: 100%;
+		margin-inline-start: 0;
+	}
+
+	#gd-admin .gd-banner-text > p,
+	#gd-admin .gd-banner > p,
+	#gd-admin .gd-banner > .gd-progress,
+	#gd-admin .gd-banner > .gd-what-to-do-list {
+		margin-inline-start: 0;
+	}
+
+	:where(#gd-admin) .gd-banner-action {
+		margin-inline-start: 0;
+	}
+
+	:where(#gd-admin) .gd-strip {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	:where(#gd-admin) .gd-set {
+		grid-template-columns: 1fr;
+		gap: 10px;
+	}
+
+	:where(#gd-admin) .gd-opt-field > label {
+		min-width: 0;
+		flex-basis: 100%;
+	}
+}
+
+/* Shared components ---------------------------------------------------------------------------------------- */
+
+/* The external-link mark (Page::external_icon()): a small square with an arrow at its top right, after the words of
+   every link that leaves the plugin, in the link's own color. */
+#gd-admin .gd-external-icon {
+	display: inline-block;
+	flex: none;
+	width: 11px;
+	height: 11px;
+	margin-inline-start: 4px;
+	vertical-align: -1px;
+}
+
+/* The house tooltip (Page::tooltip()): a "?" button on the label's line holding its text,
+   which shows on hover, on keyboard focus and while .is-open, and hides while .is-dismissed. Its height is constructed, never a pixel guess: the wrapper is one line of its label tall (1lh, the
+   label's own line height, which it inherits) and starts at the line's top, and the icon is centered inside it, so the
+   "?" and its words share one center line whatever the font. Positioned with top, never a transform (a transform traps
+   the popup's z-index under the next rows). */
+#gd-admin .gd-tooltip-wrapper {
+	position: relative;
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	height: 1.4em; /* the line height, for a browser without the lh unit */
+	height: 1lh;
+	margin-inline-start: 6px;
+	vertical-align: top;
+}
+
+/* The button is the 24 by 24 px hit area (WCAG 2.5.8); its negative margin keeps the line as the 16 px circle drawn
+   inside it, the "?" mark, would leave it. */
+#gd-admin .gd-tooltip {
+	display: inline-flex;
+	box-sizing: border-box;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	min-height: 0;
+	margin: -4px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	box-shadow: none;
+	color: #646970; /* 4.9:1 on the mark's background */
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 16px;
+	text-align: center;
+	text-decoration: none;
+	vertical-align: middle;
+	cursor: help;
+}
+
+#gd-admin .gd-tooltip > [aria-hidden="true"] {
+	display: block;
+	box-sizing: border-box;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: #f0f0f1;
+	box-shadow: inset 0 0 0 1px #8c8f94; /* a ring, so the circle shows on a white card */
+}
+
+#gd-admin .gd-tooltip:hover,
+#gd-admin .gd-tooltip:focus,
+#gd-admin .gd-tooltip:active,
+#gd-admin .gd-tooltip-wrapper.is-open .gd-tooltip {
+	background: transparent;
+	box-shadow: none;
+	color: #fff;
+	outline: none;
+}
+
+#gd-admin .gd-tooltip:hover > [aria-hidden="true"],
+#gd-admin .gd-tooltip:focus > [aria-hidden="true"],
+#gd-admin .gd-tooltip:active > [aria-hidden="true"],
+#gd-admin .gd-tooltip-wrapper.is-open .gd-tooltip > [aria-hidden="true"] {
+	background: var(--gd-go);
+	box-shadow: none;
+}
+
+/* A "?" that links to the guide (Page::tooltip() with a guide address) opens it: the pointer says so. */
+#gd-admin a.gd-tooltip {
+	cursor: pointer;
+}
+
+/* Keyboard focus also draws a ring (a mouse click does not). */
+#gd-admin .gd-tooltip:focus-visible {
+	outline: 2px solid var(--gd-go-dark);
+	outline-offset: 1px;
+}
+
+#gd-admin .gd-tooltip-text {
+	display: none;
+	position: absolute;
+	z-index: 10;
+	top: calc(50% + 16px); /* 8 px under the 16 px circle, which is centered in its one-line wrapper */
+	inset-inline-start: -13px;
+	box-sizing: border-box;
+	width: 280px;
+	max-width: 80vw;
+	padding: 9px 11px;
+	border-radius: 3px;
+	background: #23282d;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 400;
+	font-style: normal;
+	line-height: 18px;
+	letter-spacing: 0;
+	text-align: start;
+	text-transform: none;
+	white-space: normal;
+	cursor: default;
+	/* Moved sideways by admin.js where it would leave the window or a card that clips it (0 everywhere else). */
+	transform: translateX(var(--gd-tip-shift, 0px));
+}
+
+/* The arrow towards the "?", moved back by the text's shift so it stays under the "?". */
+#gd-admin .gd-tooltip-text::after {
+	position: absolute;
+	top: -6px;
+	inset-inline-start: 17px;
+	border: solid transparent;
+	border-width: 0 4.5px 6px;
+	border-bottom-color: #23282d;
+	content: "";
+	transform: translateX(calc(-1 * var(--gd-tip-shift, 0px)));
+}
+
+/* An unseen bridge over the gap, so the pointer can move from the "?" onto its text without it closing. */
+#gd-admin .gd-tooltip-text::before {
+	position: absolute;
+	top: -10px;
+	right: 0;
+	left: 0;
+	height: 10px;
+	content: "";
+}
+
+#gd-admin .gd-tooltip-wrapper:hover .gd-tooltip-text,
+#gd-admin .gd-tooltip-wrapper:focus-within .gd-tooltip-text,
+#gd-admin .gd-tooltip-wrapper.is-open .gd-tooltip-text {
+	display: block;
+}
+
+#gd-admin .gd-tooltip-wrapper.is-dismissed .gd-tooltip-text {
+	display: none;
+}
+
+/* The label and value table (gd-facts): the label at the left in the muted color, the value at the right with
+   figures that line up, a light line between rows, as in "How search runs". */
+#gd-admin .gd-facts {
+	width: 100%;
+	margin: 8px 0 6px;
+	border-collapse: collapse;
+}
+
+#gd-admin .gd-facts th,
+#gd-admin .gd-facts td {
+	padding: 7px 0;
+	border-top: 1px solid #f0f0f1;
+	vertical-align: baseline;
+}
+
+#gd-admin .gd-facts tr:first-child > th,
+#gd-admin .gd-facts tr:first-child > td {
+	border-top: 0;
+}
+
+#gd-admin .gd-facts th {
+	padding-inline-end: 16px;
+	color: var(--gd-muted);
+	font-weight: 400;
+	text-align: start;
+	white-space: nowrap;
+}
+
+#gd-admin .gd-facts td {
+	color: #1d2327;
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 782px) {
+	#gd-admin .gd-facts th {
+		white-space: normal;
+	}
+}
+
+/* Setup */
+
+/* The two small cards' second line: the short description, which says when a plugin license is needed too (no
+   color, no mark). */
+#gd-admin .gd-setup-alt .gd-setup-alt-line {
+	display: block;
+}
+
+#gd-admin .gd-setup-alt .gd-setup-alt-line .description {
+	display: inline;
+}
+
+/* A setup field's label with its help icon on the same line. */
+#gd-admin .gd-setup-label {
+	display: flex;
+	align-items: center;
+}
+
+#gd-admin .gd-setup-promo h3 + .gd-setup-ticks {
+	margin-top: 6px;
+}
+
+#gd-admin .gd-setup-promo .gd-setup-ticks + h3 {
+	margin-top: 16px;
+}
+
+/* Overview, Connection and Tools */
+
+/* Overview's state card: the "Runs on" line under the heading, the plan-ending line inside it under a thin rule of the
+   card's tone, and a problem's actions in one row. */
+#gd-admin .gd-banner-text > p.gd-runs-on {
+	margin-top: 2px;
+}
+
+#gd-admin .gd-banner > p.gd-plan-ends {
+	padding-top: 10px;
+	border-top: 1px solid var(--gd-tone-soft);
+}
+
+#gd-admin .gd-banner > p.gd-banner-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px var(--gd-button-gap);
+	align-items: center;
+}
+
+/* The number cards: one height (every row of the grid as tall as the tallest cell) and low. */
+#gd-admin .gd-strip-low {
+	grid-auto-rows: 1fr;
+}
+
+#gd-admin .gd-strip-low .gd-strip-cell {
+	gap: 1px;
+	padding: 10px 16px;
+}
+
+#gd-admin .gd-strip-low .gd-strip-figure {
+	font-size: 20px;
+}
+
+#gd-admin .gd-strip-low a.gd-strip-sub {
+	color: var(--gd-go-dark);
+}
+
+/* Overview and Tools. Overview's four cells: 4 across, 2 by 2 or 1
+   column by the card's own width, never 3 and 1; the media rules are for a browser without
+   container queries. Then the two cards beside each other (one column on a narrow screen), the bars of the last 7
+   days (plain HTML and CSS: each bar's height is its share of the busiest day; the red card past the free plan's
+   limit is the state card's own red), and on Tools the list of the items it leaves out with its page links. */
+#gd-admin .gd-strip-card-four {
+	container-type: inline-size;
+}
+
+#gd-admin .gd-strip-four {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 782px) {
+	#gd-admin .gd-strip-four {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@container (max-width: 799px) {
+	#gd-admin .gd-strip-four {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@container (max-width: 399px) {
+	#gd-admin .gd-strip-four {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+:where(#gd-admin) .gd-ov-two {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 16px;
+	align-items: stretch;
+	margin-bottom: 16px;
+}
+
+#gd-admin .gd-ov-two > .gd-section {
+	margin: 0;
+	box-sizing: border-box;
+}
+
+@media (max-width: 960px) {
+	:where(#gd-admin) .gd-ov-two {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+#gd-admin .gd-ov-card {
+	padding: 14px 20px;
+}
+
+/* On a phone a card is 16 px inside its border; a warning card's thick edge and Overview's cards keep that inset
+   (after their own rules, so this wins). */
+@media (max-width: 782px) {
+	#gd-admin .gd-card-warning {
+		padding-inline-start: 13px;
+	}
+
+	#gd-admin .gd-ov-card {
+		padding-inline: 16px;
+	}
+}
+
+#gd-admin .gd-ov-card h2 {
+	margin: 0 0 10px;
+	font-size: 14px;
+}
+
+:where(#gd-admin) .gd-ov-cardhead {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	align-items: baseline;
+	justify-content: space-between;
+}
+
+#gd-admin .gd-ov-card > p:last-child {
+	margin-bottom: 0;
+}
+
+:where(#gd-admin) .gd-ov-searches .gd-ov-cardhead {
+	align-items: center;
+	margin-bottom: 12px;
+}
+
+#gd-admin .gd-ov-searches .gd-stats-head h2 {
+	margin: 0;
+}
+
+/* The week's chart (views/bars.php), no script: green found results, red found nothing, a light gray track. */
+#gd-admin {
+	--gd-chart-found: #16a34a;
+	--gd-chart-nothing: #dc2626;
+	--gd-chart-track: #f0f0f1;
+}
+
+#gd-admin .gd-chart-figures {
+	margin: 0 0 4px;
+	color: var(--gd-muted);
+	font-size: 13px;
+}
+
+
+#gd-admin .gd-chart-figures strong {
+	color: #1d2327;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+:where(#gd-admin) .gd-chart-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 18px;
+	margin: 10px 0 0;
+	color: #3c434a;
+	font-size: 12px;
+}
+
+:where(#gd-admin) .gd-chart-key {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+}
+
+#gd-admin .gd-chart-key strong {
+	color: #1d2327;
+	font-weight: 600;
+}
+
+#gd-admin .gd-chart-pct {
+	color: var(--gd-muted);
+}
+
+:where(#gd-admin) .gd-chart-dot {
+	flex: 0 0 auto;
+	width: 10px;
+	height: 10px;
+	border-radius: 2px;
+}
+
+#gd-admin .gd-chart-found {
+	background: var(--gd-chart-found);
+}
+
+#gd-admin .gd-chart-nothing {
+	background: var(--gd-chart-nothing);
+}
+
+:where(#gd-admin) .gd-chart-stack {
+	display: flex;
+	height: 28px;
+	margin-top: 10px;
+	overflow: hidden;
+	border-radius: 4px;
+	background: var(--gd-chart-track);
+}
+
+:where(#gd-admin) .gd-chart-stack > span {
+	display: block;
+	height: 100%;
+}
+
+:where(#gd-admin) .gd-bars {
+	display: flex;
+	gap: 8px;
+	align-items: flex-end;
+	margin: 16px 0 10px;
+	padding: 0;
+	list-style: none;
+}
+
+:where(#gd-admin) .gd-bar-day {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	min-width: 0;
+	margin: 0;
+}
+
+:where(#gd-admin) .gd-bar-figure {
+	margin-bottom: 3px;
+	color: #3c434a;
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+}
+
+:where(#gd-admin) .gd-bar-track {
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	height: 96px;
+	overflow: hidden;
+	border-radius: 4px;
+	background: var(--gd-chart-track);
+}
+
+:where(#gd-admin) .gd-bars-tall .gd-bar-track {
+	height: 150px;
+}
+
+/* A segment is printed only for a day part above zero (views/bars.php), so a small one still shows; a zero day draws none. */
+:where(#gd-admin) .gd-bar,
+:where(#gd-admin) .gd-bar-nothing {
+	display: block;
+	flex: 0 0 auto;
+	min-height: 2px;
+}
+
+:where(#gd-admin) .gd-bar {
+	background: var(--gd-chart-found);
+}
+
+:where(#gd-admin) .gd-bar-nothing {
+	background: var(--gd-chart-nothing);
+}
+
+:where(#gd-admin) .gd-bar-label {
+	margin-top: 4px;
+	overflow: hidden;
+	color: var(--gd-muted);
+	font-size: 11px;
+	text-align: center;
+	white-space: nowrap;
+}
+
+/* The free edition's one quiet line in place of "See all statistics". */
+#gd-admin .gd-chart-quiet {
+	margin: 14px 0 0;
+	color: var(--gd-muted);
+	font-size: 12px;
+}
+
+#gd-admin .gd-chart-quiet a {
+	color: var(--gd-muted);
+}
+
+#gd-admin .gd-left-table td:nth-child(2),
+#gd-admin .gd-left-table td:nth-child(3) {
+	padding-inline-start: 12px;
+	color: var(--gd-muted);
+	white-space: nowrap;
+}
+
+/* In forced colors the chart keeps fills the system draws: found results in the text color, found nothing in the
+   highlight color, each track outlined; the legend's words carry the meaning. */
+@media (forced-colors: active) {
+	#gd-admin .gd-bar,
+	#gd-admin .gd-chart-found {
+		background: CanvasText;
+		forced-color-adjust: none;
+	}
+
+	#gd-admin .gd-bar-nothing,
+	#gd-admin .gd-chart-nothing {
+		background: Highlight;
+		forced-color-adjust: none;
+	}
+
+	#gd-admin .gd-bar-track,
+	#gd-admin .gd-chart-stack {
+		border: 1px solid CanvasText;
+		background: Canvas;
+		forced-color-adjust: none;
+	}
+}
+
+/* The Edit links: a target at least 24 px tall. */
+#gd-admin .gd-left-table a {
+	display: inline-block;
+	min-height: 24px;
+	line-height: 24px;
+}
+
+/* The red line above the other tabs: the plugin's link color. */
+#gd-admin .gd-limit-line a {
+	color: var(--gd-go-dark);
+}
+
+/* Overview's red card for the same limit: the pale red of that line (WordPress's own .notice-error background since
+   WordPress 7), its red edge kept; the round mark turns white, so it still shows on it. */
+#gd-admin .gd-limit-card {
+	--gd-tone-soft: #fff;
+	background: #fcf0f0;
+}
+
+
+/* The plan's name beside the title: small, neutral (gray, not the green), centered with it; the words say it. */
+#gd-admin .gd-plan-pill {
+	display: inline-block;
+	margin-inline-start: 4px;
+	padding: 2px 10px;
+	border: 1px solid #c3c4c7;
+	border-radius: 999px;
+	background: #f6f7f7;
+	color: #1d2327;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.5;
+	vertical-align: middle;
+}
+
+
+:where(#gd-admin) .gd-left-pages {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px var(--gd-button-gap);
+	align-items: center;
+	margin: 0 0 8px;
+}
+
+/* The daily check's dot before its value: green when nothing was missing, amber when something was. */
+#gd-admin .gd-dot {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-inline-end: 8px;
+	border-radius: 50%;
+	vertical-align: 1px;
+}
+
+#gd-admin .gd-dot-good {
+	background: var(--gd-go);
+}
+
+#gd-admin .gd-dot-warn {
+	background: #dba617;
+}
+
+/* The Tools tab: a quiet line above the cards, the rebuild button with its line, the expander as a link. */
+#gd-admin .gd-tools-intro {
+	margin: 0 0 12px;
+}
+
+#gd-admin .gd-tools-act {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+	align-items: center;
+	margin: 12px 0 0;
+}
+
+/* Rebuild as drawn: three columns side by side, the labels small and muted above their values. */
+#gd-admin .gd-rebuild-table {
+	width: 100%;
+	margin: 8px 0 6px;
+	border-collapse: collapse;
+}
+
+#gd-admin .gd-rebuild-table th {
+	padding-block: 6px 4px;
+	padding-inline: 0 20px;
+	border-top: 1px solid #f0f0f1;
+	color: var(--gd-muted);
+	font-size: 12px;
+	font-weight: 400;
+	text-align: start;
+}
+
+#gd-admin .gd-rebuild-table td {
+	padding-block: 7px;
+	padding-inline: 0 20px;
+	border-top: 1px solid #f0f0f1;
+	color: #1d2327;
+	vertical-align: top;
+}
+
+#gd-admin .gd-rebuild-table th:last-child,
+#gd-admin .gd-rebuild-table td:last-child {
+	padding-inline-end: 0;
+}
+
+/* The phrases that found nothing, each with its count at the right. */
+#gd-admin .gd-tools-phrases {
+	width: 100%;
+	margin: 4px 0 8px;
+	border-collapse: collapse;
+}
+
+#gd-admin .gd-tools-phrases td {
+	padding: 5px 0;
+	border-top: 1px solid #f0f0f1;
+}
+
+/* A long phrase or title breaks inside its cell instead of widening the card (only when it would overflow). */
+#gd-admin .gd-tools-phrases td:first-child {
+	overflow-wrap: anywhere;
+}
+
+#gd-admin .gd-tools-phrases td:last-child {
+	width: 60px;
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+}
+
+/* "The list opens below, on this page." beside Show the last 50 problems, until it is open. */
+#gd-admin .gd-tools-more-hint {
+	display: inline-block; /* so the summary's underline does not reach it */
+	margin-inline-start: 6px;
+	color: var(--gd-muted);
+	text-decoration: none;
+}
+
+#gd-admin .gd-tools-more[open] .gd-tools-more-hint {
+	display: none;
+}
+
+#gd-admin .gd-tools-more {
+	margin: 8px 0 0;
+}
+
+#gd-admin .gd-tools-more[open] > summary {
+	margin-bottom: 8px;
+}
+
+/* The support text: one row per line, never wrapped; the view gives at most 20 rows, then the box scrolls. */
+#gd-admin #gorilla-search-support,
+#gd-admin #gorilla-search-system-info {
+	white-space: pre;
+	overflow: auto;
+}
+
+#gd-admin .gd-tools-support textarea {
+	width: 100%;
+	margin: 4px 0 0;
+}
+
+/* Overview and Tools details. */
+
+/* Search is live: a green dot in the round mark, as drawn, not a tick; the mark centers it both ways, free of the
+   icon font's line box. */
+#gd-admin .gd-banner-good h2 > .dashicons {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+#gd-admin .gd-banner-good h2 > .dashicons::before {
+	content: "";
+	display: block;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: var(--gd-go);
+}
+
+/* A build: one summary line and one big bar; on the first index the three steps, one under the other. */
+#gd-admin .gd-progress-summary {
+	margin: 8px 0 4px;
+}
+
+#gd-admin .gd-progress.gd-progress-one progress.gd-progress-total {
+	display: block;
+	width: 100%;
+	max-width: none;
+	height: 14px;
+	margin: 4px 0 8px;
+	accent-color: var(--gd-go);
+}
+
+#gd-admin .gd-progress-steps {
+	flex-direction: column;
+	gap: 6px;
+	margin: 8px 0;
+}
+
+#gd-admin .gd-progress-one > p.description {
+	margin: 4px 0 0;
+}
+
+/* What to do, under a problem's words. */
+#gd-admin .gd-banner > p.gd-what-to-do {
+	margin-top: 10px;
+	margin-bottom: 2px;
+}
+
+#gd-admin .gd-what-to-do-list {
+	margin: 0 0 4px;
+	margin-inline-start: 48px;
+	padding-inline-start: 1.4em;
+	list-style: disc;
+}
+
+/* Problems: the date bold on its own line; the expander a link with a chevron, as drawn. */
+#gd-admin .gd-problems li {
+	margin: 0 0 8px;
+}
+
+#gd-admin .gd-tools-more > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	list-style: none;
+	cursor: pointer;
+	color: var(--gd-go-dark);
+	font-size: 13px;
+	font-weight: 400;
+	text-decoration: underline;
+}
+
+#gd-admin .gd-tools-more > summary::-webkit-details-marker {
+	display: none;
+}
+
+#gd-admin .gd-tools-more > summary::before {
+	content: "";
+	width: 7px;
+	height: 7px;
+	margin-top: -4px;
+	border: solid currentColor;
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+}
+
+#gd-admin .gd-tools-more[open] > summary::before {
+	margin-top: 3px;
+	transform: rotate(-135deg);
+}
+
+#gd-admin .gd-tools-more[open] > summary {
+	margin-bottom: 8px;
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+
+#gd-admin .gd-tools-phrases-note {
+	margin: 0 0 8px;
+}
+
+/* Rebuild's three columns become label and value rows on a phone. */
+@media screen and (max-width: 782px) {
+	#gd-admin .gd-rebuild-table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(1px, 1px, 1px, 1px);
+	}
+
+	#gd-admin .gd-rebuild-table,
+	#gd-admin .gd-rebuild-table tbody,
+	#gd-admin .gd-rebuild-table tr,
+	#gd-admin .gd-rebuild-table td {
+		display: block;
+		width: auto;
+	}
+
+	#gd-admin .gd-rebuild-table td {
+		display: grid;
+		grid-template-columns: 7.5em minmax(0, 1fr);
+		gap: 10px;
+		padding-inline-end: 0;
+	}
+
+	#gd-admin .gd-rebuild-table td::before {
+		content: attr(data-gd-label);
+		color: var(--gd-muted);
+		font-size: 12px;
+	}
+}
+
+
+/* Settings and Help */
+
+/* Settings: a card section's heading and its "?" in the left column (rule 7): the heading's line is
+   20 px, and the "?" is pinned to the column's right edge on the heading's first line (a wrapper one line tall at the
+   heading's top, the icon centered in it), so every heading's "?" lines up whatever the heading's length. The heading
+   keeps 32 px free at the right, so a long one wraps before it reaches the "?". At 782 px and below the "?" follows
+   its heading. */
+#gd-admin .gd-set-title {
+	display: block;
+	position: relative;
+	font-size: 14px;
+	line-height: 20px;
+}
+
+#gd-admin .gd-set-title > h2,
+#gd-admin .gd-set-title > h3 {
+	display: inline;
+	line-height: 20px;
+}
+
+@media screen and (min-width: 783px) {
+	#gd-admin .gd-set-title {
+		padding-inline-end: 32px;
+	}
+
+	#gd-admin .gd-set-title > .gd-tooltip-wrapper {
+		position: absolute;
+		top: 0;
+		inset-inline-end: 0;
+		margin: 0;
+	}
+}
+
+/* Inline, so the "?" follows the last word when a long name wraps. The "?" takes no room in its line (its end margin
+   gives back its 22 px), so a name that just fits never sends its "?" alone to the next line; the name's block keeps
+   those 22 px free at its end, and the description under it takes them back, so it wraps where it did. */
+#gd-admin .gd-opt-name {
+	display: inline;
+}
+
+#gd-admin .gd-opt-name > .gd-tooltip-wrapper {
+	margin-inline-end: -22px;
+}
+
+:where(#gd-admin) .gd-opt-text {
+	padding-inline-end: 22px;
+}
+
+#gd-admin .gd-opt-text > p.description {
+	margin-inline-end: -22px;
+}
+
+/* WordPress sets a label to vertical-align: middle, which lowers it in its line below the "?" (1.4 px). The name and
+   the "?" both start at their line's top, so they share its center line. */
+#gd-admin .gd-opt-name > label,
+#gd-admin .gd-setup-label > label {
+	vertical-align: top;
+}
+
+:where(#gd-admin) .gd-opt-text .gd-opt-name label {
+	font-weight: 600;
+}
+
+:where(#gd-admin) .gd-opt-field > .gd-opt-name {
+	min-width: 150px;
+	font-weight: 600;
+}
+
+/* Copy for support: its message a little apart from the button. */
+:where(#gd-admin) .gd-copy-message {
+	margin-inline-start: 12px;
+}
+
+/* A field row: the name and its "?" in a label cell of 150 px (the cell's width before, so the field keeps its place),
+   the "?" pinned to the cell's right edge; the name's
+   line on the field's center line (a text field is 40 px high in WordPress 7, 30 px before), the help under the field.
+   Constructed as rule 7 says: the cell starts half of what the field is taller than the 20 px line below the row's top,
+   and the "?" is one line tall at that same top, the icon centered in it. */
+:where(#gd-admin) .gd-opt-field {
+	--gd-field-height: 40px;
+}
+
+/* In WordPress 6.9 (the oldest this plugin runs on) a text field is 30 px tall; WordPress names the branch in a class on
+   <body>. */
+#gd-admin:is(.branch-6-9 *) .gd-opt-field {
+	--gd-field-height: 30px;
+}
+
+@media screen and (min-width: 783px) {
+	:where(#gd-admin) .gd-opt-field {
+		align-items: flex-start;
+	}
+
+	#gd-admin .gd-opt-field > .gd-opt-name {
+		display: block;
+		position: relative;
+		box-sizing: border-box;
+		flex: none;
+		width: 150px;
+		padding-top: calc((var(--gd-field-height) - 20px) / 2);
+		padding-inline-end: 22px;
+		line-height: 20px;
+	}
+
+	#gd-admin .gd-opt-field > .gd-opt-name > .gd-tooltip-wrapper {
+		position: absolute;
+		top: calc((var(--gd-field-height) - 20px) / 2);
+		inset-inline-end: 0;
+		height: 20px;
+		margin: 0;
+	}
+}
+
+/* The preview's caption: whether shoppers see the line now. */
+#gd-admin .gd-preview-frame p.gd-preview-caption {
+	font-size: 13px;
+}
+
+/* Help: Search box shortcode: each field, its Copy button and the status on one line, wrapping cleanly on a
+   narrow screen (360 px): the field never wider than the row, the status after the button or on the next line. */
+#gd-admin .gd-shortcode {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 8px;
+	margin: 0 0 8px;
+}
+
+#gd-admin .gd-shortcode input.code {
+	min-width: 0;
+	max-width: 100%;
+}
+
+#gd-admin .gd-shortcode .gd-copy-message {
+	margin-inline-start: 0;
+}
+
+/* The row's "?" after its Copy button: the row's gap is its space. */
+#gd-admin .gd-shortcode > .gd-tooltip-wrapper {
+	margin-inline-start: 0;
+}
+
+
+/* The cards' failed install line, which the shared script (js/admin.js) fills: kept in both editions. */
+#gd-admin .gd-more-list .gd-more-problem {
+	margin-top: 8px;
+	color: #b32d2e;
+}
+
+/* Lists of links on their own (the header, Help's Documentation and Support) are not underlined; links inside a
+   sentence keep their underline (WCAG 1.4.1). Hover and focus underline them. */
+#gd-admin .gd-header-links a,
+#gd-admin .gd-link-list a {
+	text-decoration: none;
+}
+
+#gd-admin .gd-header-links a:hover,
+#gd-admin .gd-header-links a:focus-visible,
+#gd-admin .gd-link-list a:hover,
+#gd-admin .gd-link-list a:focus-visible {
+	text-decoration: underline;
+}
+
+@media screen and (max-width: 782px) {
+	:where(#gd-admin) .gd-opt-field > .gd-opt-name {
+		min-width: 0;
+		flex-basis: 100%;
+	}
+
+	/* Settings and the setup forms on a phone: a tooltip opens under its name across the whole row, so it always fits
+	   the screen. */
+	#gd-admin .gd-settings-card .gd-opt,
+	#gd-admin .gd-settings-card .gd-set-head,
+	#gd-admin .gd-setup-field,
+	#gd-admin .gd-setup-offer-act,
+	#gd-admin .gd-connect-again form,
+	#gd-admin .gd-shortcode {
+		position: relative;
+	}
+
+	#gd-admin .gd-settings-card .gd-tooltip-wrapper,
+	#gd-admin .gd-setup-field .gd-tooltip-wrapper,
+	#gd-admin .gd-setup-offer-act .gd-tooltip-wrapper,
+	#gd-admin .gd-connect-again .gd-tooltip-wrapper,
+	#gd-admin .gd-setup-form .gd-tooltip-wrapper,
+	#gd-admin .gd-shortcode > .gd-tooltip-wrapper {
+		position: static;
+	}
+
+	#gd-admin .gd-settings-card .gd-tooltip-text,
+	#gd-admin .gd-setup-field .gd-tooltip-text,
+	#gd-admin .gd-setup-offer-act .gd-tooltip-text,
+	#gd-admin .gd-connect-again .gd-tooltip-text,
+	#gd-admin .gd-setup-form .gd-tooltip-text,
+	#gd-admin .gd-shortcode .gd-tooltip-text {
+		right: 0;
+		left: 0;
+		top: auto;
+		width: auto;
+		max-width: none;
+		margin-top: 22px;
+	}
+
+	#gd-admin .gd-settings-card .gd-tooltip-text::after,
+	#gd-admin .gd-setup-field .gd-tooltip-text::after,
+	#gd-admin .gd-setup-offer-act .gd-tooltip-text::after,
+	#gd-admin .gd-connect-again .gd-tooltip-text::after,
+	#gd-admin .gd-setup-form .gd-tooltip-text::after {
+		display: none;
+	}
+}
+
+/* The indexing screen's second layout (Admin\Indexing; drawn only once its switch is on): the first index's
+   three steps in one row above the line, the percentage first in that line. */
+#gd-admin .gd-indexing .gd-indexing-steps {
+	margin: 8px 0 12px;
+}
+
+#gd-admin .gd-indexing .gd-progress-summary [data-gd-progress-percent] {
+	margin-inline-end: 4px;
+}
+
+/* A form being sent: WordPress's own spinner at the start of its working line (js/admin.js, working()). Core's
+   .spinner floats right with side margins; here it sits in the line, before the words. */
+:where(#gd-admin) .gd-working .spinner {
+	float: none;
+	margin: -3px 0 0;
+	margin-inline-end: 6px;
+	vertical-align: middle;
+}
+
+/* The footer under every tab (Page::footer()): one muted line, Made by Gorilla DevOps - More plugins, and what the
+   edition adds. */
+#gd-admin p.gd-footer {
+	margin: 24px 0 0;
+	font-size: 12px;
+}
+
+#gd-admin .gd-footer a {
+	color: inherit;
+	display: inline-flex;
+	gap: 3px;
+	align-items: center;
+	min-height: 24px;
+}
+
+/* A quiet hover: the muted words take the page's green. */
+#gd-admin .gd-footer a:hover,
+#gd-admin .gd-footer a:focus-visible {
+	color: var(--gd-go-dark);
+}
+
+/* The Connection tab's rows: the name in bold, its "?" in a narrow cell of its own, then the value, all at the left. */
+#gd-admin .gd-facts-rows {
+	width: 100%;
+	margin: 0;
+}
+
+#gd-admin .gd-facts-rows th,
+#gd-admin .gd-facts-rows td {
+	padding: 8px 0;
+	border-top: 0;
+	vertical-align: middle;
+}
+
+#gd-admin .gd-facts-rows th[scope="row"] {
+	width: 200px;
+	padding-inline-end: 12px;
+	color: #1d2327;
+	font-weight: 600;
+}
+
+#gd-admin .gd-facts-rows th.gd-facts-help {
+	width: 20px;
+	padding-inline-end: 10px;
+}
+
+#gd-admin .gd-facts-rows th.gd-facts-help .gd-tooltip-wrapper {
+	margin: 0;
+}
+
+#gd-admin .gd-facts-rows td {
+	text-align: start;
+}
+
+#gd-admin .gd-facts-rows td .button {
+	margin-inline-start: 8px;
+}
+
+/* How search runs reads as a table: the thin line between rows of Overview's "How search is doing" (.gd-facts), none
+   above the first; the "?" cells keep one column of their own width. */
+#gd-admin .gd-connection .gd-facts-rows th,
+#gd-admin .gd-connection .gd-facts-rows td {
+	border-top: 1px solid #f0f0f1;
+}
+
+#gd-admin .gd-connection .gd-facts-rows tr:first-child > th,
+#gd-admin .gd-connection .gd-facts-rows tr:first-child > td {
+	border-top: 0;
+}
+
+#gd-admin .gd-connection .gd-facts-rows th.gd-facts-help {
+	min-width: 20px;
+	text-align: start;
+	white-space: nowrap;
+}
+
+/* On a plan the rows sit beside the card's heading: the first row starts at the heading's top, in a line as tall as
+   the heading's (20 px), so "Runs on" and "How search runs" share one line. Stacked on a phone, the row keeps its
+   space under the description. */
+@media screen and (min-width: 783px) {
+	#gd-admin .gd-connection .gd-set-opts .gd-facts-rows tr:first-child > th,
+	#gd-admin .gd-connection .gd-set-opts .gd-facts-rows tr:first-child > td {
+		padding-top: 0;
+		line-height: 20px;
+	}
+}
+
+@media (max-width: 782px) {
+	#gd-admin .gd-facts-rows th,
+	#gd-admin .gd-facts-rows td {
+		line-height: 20px;
+		vertical-align: top;
+	}
+
+	#gd-admin .gd-facts-rows th[scope="row"] {
+		width: auto;
+		white-space: normal;
+	}
+}
+
+
+:where(#gd-admin) .gd-settings-card > form > .gd-set:first-of-type {
+	border-top: 0;
+}
+
+/* Statistics: a card's heading with its "?" on one line; the two export buttons side by side. */
+:where(#gd-admin) .gd-stats-head {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+#gd-admin .gd-stats-head h2 {
+	margin: 0;
+}
+
+
+/* ==== Statistics: periods, tiles, bars and the automated searches (views/statistics/, views/bars.php) ========= */
+
+/* The week's bars (Overview): one fixed width with a small gap, never stretched across the card; on a phone a day
+   narrows (never widens) and the gap closes up, so the seven fit the card instead of scrolling the page sideways. */
+:where(#gd-admin) .gd-bars {
+	justify-content: flex-start;
+	gap: 12px;
+}
+
+#gd-admin .gd-bars .gd-bar-day {
+	flex: 0 0 44px;
+}
+
+#gd-admin .gd-bars .gd-bar-track {
+	width: 28px;
+	max-width: 100%;
+	margin-inline: auto;
+}
+
+@media (max-width: 480px) {
+	:where(#gd-admin) .gd-bars {
+		gap: 4px;
+	}
+
+	#gd-admin .gd-bars .gd-bar-day {
+		flex-shrink: 1;
+	}
+}
+
+
+/* The period chart: three faint lines with their numbers, bars of one width from the start of the line. */
+:where(#gd-admin) .gd-pc {
+	position: relative;
+	height: 200px;
+	margin: 20px 0 34px;
+	padding-inline-start: 44px;
+}
+
+:where(#gd-admin) .gd-pc-grid {
+	position: absolute;
+	inset-block: 0;
+	inset-inline: 44px 0;
+	pointer-events: none;
+}
+
+:where(#gd-admin) .gd-pc-line {
+	position: absolute;
+	inset-inline: 0;
+	height: 0;
+	border-top: 1px solid #e0e0e0;
+}
+
+:where(#gd-admin) .gd-pc-num {
+	position: absolute;
+	top: -8px;
+	inset-inline-end: calc(100% + 8px);
+	color: var(--gd-muted);
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+:where(#gd-admin) .gd-pc-bars {
+	position: relative;
+	display: flex;
+	gap: 4px;
+	align-items: flex-end;
+	height: 100%;
+	margin: 0;
+	padding: 0 4px;
+	list-style: none;
+}
+
+:where(#gd-admin) .gd-pc-bar {
+	position: relative;
+	display: flex;
+	flex: 0 0 14px;
+	align-items: flex-end;
+	height: 100%;
+	margin: 0;
+}
+
+:where(#gd-admin) .gd-pc-wide .gd-pc-bars {
+	gap: 12px;
+}
+
+:where(#gd-admin) .gd-pc-wide .gd-pc-bar {
+	flex-basis: 32px;
+}
+
+:where(#gd-admin) .gd-pc-narrow .gd-pc-bars {
+	gap: 2px;
+}
+
+:where(#gd-admin) .gd-pc-narrow .gd-pc-bar {
+	flex-basis: 6px;
+}
+
+:where(#gd-admin) .gd-pc-col {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	overflow: hidden;
+	border-radius: 3px 3px 0 0;
+}
+
+:where(#gd-admin) .gd-pc-nothing {
+	flex: 0 0 auto;
+	min-height: 2px;
+	background: var(--gd-chart-nothing);
+}
+
+:where(#gd-admin) .gd-pc-found {
+	flex: 1 1 auto;
+	background: var(--gd-chart-found);
+}
+
+/* A date centered under its bar: a fixed box half its width back from the bar's middle, so it flips with the page. */
+:where(#gd-admin) .gd-pc-label {
+	position: absolute;
+	top: calc(100% + 6px);
+	inset-inline-start: 50%;
+	width: 80px;
+	margin-inline-start: -40px;
+	color: var(--gd-muted);
+	font-size: 11px;
+	text-align: center;
+	white-space: nowrap;
+}
+
+:where(#gd-admin) .gd-pc-legend {
+	margin-top: 4px;
+}
+
+
+#gd-admin .gd-pc-example .gd-pc-bars {
+	opacity: 0.3;
+}
+
+
+@media (max-width: 782px) {
+
+	:where(#gd-admin) .gd-pc-mid .gd-pc-bars {
+		gap: 2px;
+	}
+
+	:where(#gd-admin) .gd-pc-mid .gd-pc-bar {
+		flex-basis: 6px;
+	}
+
+	:where(#gd-admin) .gd-pc-narrow .gd-pc-bars {
+		gap: 1px;
+	}
+
+	:where(#gd-admin) .gd-pc-narrow .gd-pc-bar {
+		flex-basis: 2px;
+	}
+
+	:where(#gd-admin) .gd-pc-wide .gd-pc-bars {
+		gap: 6px;
+	}
+
+	:where(#gd-admin) .gd-pc-wide .gd-pc-bar {
+		flex-basis: 18px;
+	}
+}
+
+
+@media (forced-colors: active) {
+	#gd-admin .gd-pc-found {
+		background: CanvasText;
+		forced-color-adjust: none;
+	}
+
+	#gd-admin .gd-pc-nothing,
+	#gd-admin .gd-st-fill {
+		background: Highlight;
+		forced-color-adjust: none;
+	}
+
+}
+
+/* ==== End of Statistics ====================================================================================== */
+
+/* ==== Statistics: summary, chips, close-set bars, the hover card, the found-nothing list,
+   12 months' share, and the free Overview's hours (views/statistics/, views/columns.php,
+   views/hours.php, views/tab-overview.php; the Statistics script) ======================================== */
+
+#gd-admin {
+	--gd-col-prev: #50575e;
+	--gd-col-hours: #3f7fbf;
+}
+
+
+/* The column chart: one SVG of close-set bars stretched to the plot; lines, numbers and dates in HTML. A time axis,
+   drawn left to right in every language (the script reads the pointer the same way); the hover card's words follow
+   the page's direction. */
+:where(#gd-admin) .gd-col,
+:where(#gd-admin) .gd-st-share {
+	direction: ltr;
+}
+
+
+:where(#gd-admin) .gd-col {
+	position: relative;
+	margin: 0;
+	padding-block: 8px 0;
+	padding-inline: 44px 0;
+}
+
+:where(#gd-admin) .gd-col-plot {
+	position: relative;
+	height: 200px;
+}
+
+#gd-admin .gd-col-low .gd-col-plot {
+	height: 90px;
+}
+
+
+#gd-admin .gd-col-plot:focus-visible {
+	outline: 2px solid var(--gd-go-dark);
+	outline-offset: 4px;
+}
+
+#gd-admin .gd-col-plot svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+:where(#gd-admin) .gd-col-grid {
+	position: absolute;
+	inset-inline: 0;
+	height: 0;
+	border-top: 1px solid #ececed;
+}
+
+#gd-admin .gd-col-grid > span {
+	position: absolute;
+	top: -8px;
+	inset-inline-start: -44px;
+	width: 38px;
+	color: var(--gd-muted);
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+}
+
+#gd-admin .gd-col-found {
+	fill: var(--gd-chart-found);
+}
+
+#gd-admin .gd-col-none {
+	fill: var(--gd-chart-nothing);
+}
+
+#gd-admin .gd-col-hours .gd-col-found {
+	fill: var(--gd-col-hours);
+}
+
+#gd-admin .gd-col-hit {
+	fill: transparent;
+}
+
+
+#gd-admin .gd-col-today .gd-col-found,
+#gd-admin .gd-col-today .gd-col-none {
+	opacity: 0.45;
+}
+
+#gd-admin .gd-col-prev {
+	fill: none;
+	stroke: var(--gd-col-prev);
+	stroke-width: 1.5;
+	stroke-dasharray: 4 3;
+	pointer-events: none;
+}
+
+:where(#gd-admin) .gd-col-xs {
+	position: relative;
+	height: 30px;
+}
+
+#gd-admin .gd-col-x {
+	position: absolute;
+	top: 6px;
+	transform: translateX(-50%);
+	color: var(--gd-muted);
+	font-size: 11px;
+	line-height: 1.3;
+	text-align: center;
+	white-space: nowrap;
+}
+
+
+#gd-admin .gd-hours-note {
+	margin: 4px 0 0;
+}
+
+
+#gd-admin .gd-nf-bar,
+#gd-admin .gd-ov-nf-bar {
+	display: inline-block;
+	width: 150px;
+	height: 8px;
+	margin-inline-end: 8px;
+	border-radius: 2px;
+	background: #f6f7f7;
+	vertical-align: middle;
+}
+
+#gd-admin .gd-nf-bar > span,
+#gd-admin .gd-ov-nf-bar > span {
+	display: block;
+	height: 100%;
+	border-radius: 2px;
+	background: #e58a8b;
+}
+
+
+/* The free Overview: the automated line, the hours and this week's searches that found nothing. */
+#gd-admin .gd-ov-automated {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	margin: 12px 0 0;
+	color: var(--gd-muted);
+}
+
+#gd-admin .gd-ov-h3 {
+	margin: 18px 0 6px;
+	font-size: 14px;
+}
+
+#gd-admin .gd-ov-nf {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+#gd-admin .gd-ov-nf td {
+	padding: 6px 0;
+	border-bottom: 1px solid #f0f0f1;
+	overflow-wrap: anywhere;
+}
+
+#gd-admin .gd-ov-nf .gd-ov-nf-times {
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+	white-space: nowrap;
+}
+
+#gd-admin .gd-ov-nf-bar {
+	width: 120px;
+}
+
+
+@media (forced-colors: active) {
+	#gd-admin .gd-col-found,
+	#gd-admin .gd-col-none,
+	#gd-admin .gd-st-share-plot polyline {
+		forced-color-adjust: none;
+	}
+
+	#gd-admin .gd-col-found {
+		fill: CanvasText;
+	}
+
+	#gd-admin .gd-col-none {
+		fill: Highlight;
+	}
+
+}
+
+/* ==== End of the Statistics ============================================================================== */
+
+/* ==== Tools: Settings backup and the line to Help (views/settings-backup.php, views/tab-tools.php) ============= */
+
+/* Export, then Import, one above the other, each the width of the card: no empty column beside a short one. */
+#gd-admin .gd-backup-part + .gd-backup-part {
+	margin-block-start: 16px;
+	padding-block-start: 16px;
+	border-block-start: 1px solid var(--gd-line);
+}
+
+#gd-admin .gd-backup-part h3 {
+	margin-block: 0 4px;
+	font-size: 14px;
+}
+
+#gd-admin .gd-backup-part > p {
+	margin-block: 0 12px;
+	max-width: 70ch;
+}
+
+#gd-admin .gd-backup-act {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px var(--gd-button-gap);
+	align-items: center;
+}
+
+#gd-admin .gd-backup-message {
+	margin-block: 8px 16px;
+	margin-inline: 0;
+}
+
+#gd-admin .gd-backup-preview {
+	max-width: 760px;
+	padding-block: 12px 16px;
+	padding-inline: 16px;
+	border: 1px solid var(--gd-line);
+	border-inline-start: 4px solid var(--gd-go);
+	background: #fff;
+}
+
+#gd-admin .gd-backup-preview > p {
+	margin-block: 0 8px;
+}
+
+#gd-admin .gd-backup-table {
+	width: 100%;
+	margin-block: 4px 16px;
+	border-collapse: collapse;
+	border: 1px solid var(--gd-line);
+}
+
+#gd-admin .gd-backup-table th,
+#gd-admin .gd-backup-table td {
+	padding-block: 8px;
+	padding-inline: 12px;
+	text-align: start;
+	vertical-align: top;
+	border-block-end: 1px solid var(--gd-line);
+}
+
+#gd-admin .gd-backup-table thead th {
+	font-weight: 600;
+	background: #f6f7f7;
+}
+
+#gd-admin .gd-backup-table tbody th {
+	font-weight: 400;
+}
+
+#gd-admin .gd-backup-table tbody tr:nth-child(even) {
+	background: #f6f7f7;
+}
+
+#gd-admin .gd-tools-help {
+	margin-block-start: 16px;
+}
+
+@media screen and (max-width: 600px) {
+	#gd-admin .gd-backup-table th,
+	#gd-admin .gd-backup-table td {
+		padding-inline: 8px;
+	}
+}
+
+/* ==== End of Settings backup ==================================================================================== */
+
+/* ==== What to do next, the closed list ====================================================================== */
+
+/* What to do next, a section of its own under Overview's state card: three steps side by side, one under the other on a
+   phone, each with its button at the foot; Hide at the top, a target at least 24 px tall and wide. */
+#gd-admin .gd-next-head {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	justify-content: space-between;
+}
+
+#gd-admin .gd-next-head > h2 {
+	margin: 0;
+}
+
+#gd-admin .gd-next-hide {
+	min-width: 24px;
+	font-size: 12px;
+	line-height: 24px;
+	text-align: center;
+}
+
+#gd-admin .gd-next > p {
+	margin: 4px 0 14px;
+}
+
+/* One column for each step, of one width: three in Pro, two in the free edition (no setup help). */
+#gd-admin .gd-next-steps {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+	gap: 14px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+#gd-admin .gd-next-steps > li {
+	display: grid;
+	gap: 12px;
+	align-content: space-between;
+	justify-items: start;
+	margin: 0;
+	padding: 14px 16px;
+	border: 1px solid var(--gd-line);
+	border-radius: 8px;
+}
+
+#gd-admin .gd-next-steps h3 {
+	margin: 0 0 4px;
+	font-size: 14px;
+}
+
+#gd-admin .gd-next-steps p {
+	margin: 0;
+}
+
+/* The last part of Overview's state card while the first index is built, under a thin rule of the card's tone, from
+   where the card's lines start: what to read meanwhile. */
+#gd-admin .gd-banner > .gd-banner-next {
+	margin: 12px 0 2px;
+	margin-inline-start: 48px;
+	padding-top: 12px;
+	border-top: 1px solid var(--gd-tone-soft);
+}
+
+/* On a phone the card's lines start under its icon (the banner's paragraphs above), so this part does too. */
+@media (max-width: 782px) {
+	#gd-admin .gd-banner > .gd-banner-next {
+		margin-inline-start: 0;
+	}
+}
+
+#gd-admin .gd-banner-next > p {
+	margin: 0;
+	color: #1d2327;
+}
+
+@media (max-width: 782px) {
+	#gd-admin .gd-banner > .gd-banner-next {
+		margin-inline-start: 0;
+	}
+
+	#gd-admin .gd-next-steps {
+		grid-auto-flow: row;
+	}
+}
+
+
+/* ==== End of What to do next, the closed list =============================================================== */
+
